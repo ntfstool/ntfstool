@@ -4,7 +4,18 @@
 "about_text" = "Leggi e scrivi su unità Windows (NTFS) dal tuo Mac.";
 "about_visit" = "Visita il sito";
 "available" = "Disponibile";
-"banner_ro_hibernated" = "Questa unità non è stata spenta del tutto in Windows (ibernazione o avvio rapido), quindi è in sola lettura.";
+"state_ro_unsafe" = "Sola lettura (non chiusa bene)";
+"banner_ro_unsafe" = "Windows non ha chiuso correttamente questa unità, quindi è in sola lettura.";
+"ro_unsafe_title" = "Unità non chiusa correttamente";
+"ro_unsafe_body" = "1. Collegala al PC Windows.\n2. Tieni premuto Maiusc e scegli «Arresta il sistema».\n3. Ricollegala al Mac.";
+"state_ro_check" = "Sola lettura (da controllare)";
+"banner_ro_check" = "Windows ha contrassegnato questa unità come da controllare, quindi è in sola lettura.";
+"ro_check_title" = "Unità da controllare";
+"ro_check_body" = "1. Collegala al PC Windows.\n2. Esegui chkdsk X: /f (X è la lettera dell'unità).\n3. Espellila in modo sicuro, poi ricollegala al Mac.";
+"state_ro_protected" = "Sola lettura (protetta da scrittura)";
+"banner_ro_protected" = "Questa unità è protetta da scrittura, quindi è in sola lettura.";
+"ro_protected_title" = "Unità protetta da scrittura";
+"ro_protected_body" = "Disattiva l'interruttore di blocco sull'unità o sul lettore di schede, poi ricollega l'unità.";
 "banner_ro_system" = "macOS ha montato questa unità con il driver integrato di sola lettura.";
 "banner_unmounted" = "Questa unità non è montata.";
 "busy_body" = "Chiudi i file e le app che usano questa unità, poi riprova.";
@@ -38,8 +49,6 @@
 "guide_title" = "Attiva l'estensione del file system per scrivere sulle unità NTFS";
 "guide_unknown" = "Se un'unità NTFS risulta in sola lettura, attiva l'estensione file system NTFSTool in Impostazioni di Sistema.";
 "guide_waiting" = "In attesa che l'interruttore venga attivato…";
-"hibernated_body" = "Windows ha lasciato questa unità in ibernazione (avvio rapido attivo o PC in stop invece che spento). Scrivere ora potrebbe causare perdita di dati, quindi è montata in sola lettura.\n\nSoluzione: collegala al PC Windows, scegli Arresta tenendo premuto Maiusc (o disattiva l'avvio rapido), poi ricollegala al Mac.";
-"hibernated_title" = "Spegni completamente Windows";
 "info_writable" = "Scrivibile";
 "internal_volume" = "Volume interno";
 "learn_more" = "Ulteriori informazioni";
@@ -84,7 +93,6 @@
 "state_not_mounted" = "Non montato";
 "state_read_only" = "Sola lettura";
 "state_read_write" = "Lettura e scrittura";
-"state_ro_hibernated" = "Sola lettura (Windows non spento del tutto)";
 "type" = "Tipo";
 "used" = "Usato";
 "version" = "Versione";

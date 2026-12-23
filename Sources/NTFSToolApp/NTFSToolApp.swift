@@ -48,7 +48,7 @@ public enum NTFSToolDemo {
     /// Builds the disk system and extension status for a scene.
     /// - `nil` / unknown name: three drives (two writable, one unmounted), extension on.
     /// - `"guide"`: extension off, one drive mounted read-only by Apple's driver.
-    /// - `"readonly"`: adds a drive that Windows left hibernated (read-only).
+    /// - `"readonly"`, `"needs-check"`, `"write-protected"`: adds a read-only drive, one scene per `NTFSToolReadOnlyReason`.
     /// - `"empty"`: no drives.
     public static func scene(_ name: String?) -> (DemoDiskSystem, DemoDriverStatus) {
         let sys = DemoDiskSystem()
@@ -61,9 +61,10 @@ public enum NTFSToolDemo {
             sys.disks[0].volume.isWritable = false
             sys.disks[0].volume.fileSystemType = "ntfs"
             sys.disks.removeLast()
-        case "readonly":
+        case "readonly", "needs-check", "write-protected":
+            let reason: NTFSToolReadOnlyReason = name == "readonly" ? .notSafelyClosed : (name == "needs-check" ? .needsCheck : .writeProtected)
             sys.disks.insert(DemoDiskSystem.Disk(volume: DemoDiskSystem.vol("disk7s1", "WIN-GAMES", size: 1_000_204_886_016, used: 640_000_000_000,
-                                                                           writable: false), state: .readOnlyHibernated), at: 0)
+                                                                           writable: false), state: .readOnly(reason)), at: 0)
             sys.disks[0].volume.fileSystemType = NTFSToolDriverNames.openSource
         case "empty":
             sys.disks = []
@@ -99,6 +100,7 @@ final class NTFSToolAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
             notifier.requestAuthorization()
             let live = LiveDiskSystem()
             liveSystem = live
+            live.inventory.moduleLog = EventLog.groupFile("module.log", group: Self.info("NTFSToolAppGroup")).map { EventLog(url: $0) }
             model = NTFSToolModel(system: live, driver: LiveDriverStatus(), presenter: presenter, exec: .live, notifier: notifier)
         }
         // Wire notifications: new drives post a card (not in demo mode), and

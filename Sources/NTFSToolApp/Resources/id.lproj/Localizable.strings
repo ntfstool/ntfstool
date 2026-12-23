@@ -4,7 +4,18 @@
 "about_text" = "Baca dan tulis drive Windows (NTFS) di Mac Anda.";
 "about_visit" = "Kunjungi situs web";
 "available" = "Tersedia";
-"banner_ro_hibernated" = "Drive ini tidak dimatikan sepenuhnya di Windows (hibernasi atau Fast Startup), jadi hanya bisa dibaca.";
+"state_ro_unsafe" = "Hanya baca (tidak ditutup aman)";
+"banner_ro_unsafe" = "Windows tidak menutup drive ini dengan aman, jadi hanya bisa dibaca.";
+"ro_unsafe_title" = "Drive Tidak Ditutup dengan Aman";
+"ro_unsafe_body" = "1. Sambungkan ke PC Windows.\n2. Tahan tombol Shift lalu pilih Matikan (Shut down).\n3. Sambungkan lagi ke Mac.";
+"state_ro_check" = "Hanya baca (perlu diperiksa)";
+"banner_ro_check" = "Windows menandai drive ini untuk diperiksa, jadi hanya bisa dibaca.";
+"ro_check_title" = "Drive Perlu Diperiksa";
+"ro_check_body" = "1. Sambungkan ke PC Windows.\n2. Jalankan chkdsk X: /f (X adalah huruf drive).\n3. Keluarkan dengan aman, lalu sambungkan lagi ke Mac.";
+"state_ro_protected" = "Hanya baca (dilindungi dari penulisan)";
+"banner_ro_protected" = "Drive ini dilindungi dari penulisan, jadi hanya bisa dibaca.";
+"ro_protected_title" = "Drive Dilindungi dari Penulisan";
+"ro_protected_body" = "Matikan sakelar kunci pada drive atau pembaca kartu, lalu sambungkan lagi.";
 "banner_ro_system" = "macOS memasang drive ini dengan driver bawaan hanya-baca.";
 "banner_unmounted" = "Drive ini belum dipasang.";
 "busy_body" = "Tutup file dan aplikasi yang menggunakan drive ini, lalu coba lagi.";
@@ -38,8 +49,6 @@
 "guide_title" = "Aktifkan ekstensi sistem file untuk menulis ke drive NTFS";
 "guide_unknown" = "Jika drive NTFS tampil hanya-baca, aktifkan ekstensi sistem file NTFSTool di Pengaturan Sistem.";
 "guide_waiting" = "Menunggu sakelar diaktifkan…";
-"hibernated_body" = "Windows meninggalkan drive ini dalam keadaan hibernasi (Fast Startup aktif, atau PC ditidurkan bukan dimatikan). Menulis sekarang bisa menghilangkan data, jadi drive dipasang hanya-baca.\n\nCara memperbaiki: sambungkan ke PC Windows, pilih Shut Down sambil menahan Shift (atau matikan Fast Startup), lalu colokkan lagi ke Mac.";
-"hibernated_title" = "Matikan Windows sepenuhnya";
 "info_writable" = "Dapat ditulis";
 "internal_volume" = "Volume Internal";
 "learn_more" = "Pelajari";
@@ -84,7 +93,6 @@
 "state_not_mounted" = "Tidak Dipasang";
 "state_read_only" = "Hanya Baca";
 "state_read_write" = "Baca & Tulis";
-"state_ro_hibernated" = "Hanya baca (Windows tidak dimatikan sepenuhnya)";
 "type" = "Jenis";
 "used" = "Digunakan";
 "version" = "Versi";

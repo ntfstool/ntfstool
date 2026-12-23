@@ -4,7 +4,18 @@
 "about_text" = "Windows-Laufwerke (NTFS) auf dem Mac lesen und beschreiben.";
 "about_visit" = "Website besuchen";
 "available" = "Verfügbar";
-"banner_ro_hibernated" = "Dieses Laufwerk wurde unter Windows nicht vollständig heruntergefahren (Ruhezustand oder Schnellstart) und kann nur gelesen werden.";
+"state_ro_unsafe" = "Nur lesen (nicht richtig geschlossen)";
+"banner_ro_unsafe" = "Windows hat dieses Laufwerk nicht ordnungsgemäß geschlossen. Es ist nur lesbar.";
+"ro_unsafe_title" = "Nicht richtig geschlossen";
+"ro_unsafe_body" = "1. Mit dem Windows-PC verbinden.\n2. Umschalttaste gedrückt halten und „Herunterfahren“ wählen.\n3. Wieder mit dem Mac verbinden.";
+"state_ro_check" = "Nur lesen (Prüfung nötig)";
+"banner_ro_check" = "Windows hat dieses Laufwerk zur Prüfung vorgemerkt. Es ist nur lesbar.";
+"ro_check_title" = "Laufwerk muss geprüft werden";
+"ro_check_body" = "1. Mit dem Windows-PC verbinden.\n2. chkdsk X: /f ausführen (X ist der Laufwerksbuchstabe).\n3. Sicher auswerfen und wieder mit dem Mac verbinden.";
+"state_ro_protected" = "Nur lesen (schreibgeschützt)";
+"banner_ro_protected" = "Dieses Laufwerk ist schreibgeschützt und daher nur lesbar.";
+"ro_protected_title" = "Laufwerk ist schreibgeschützt";
+"ro_protected_body" = "Schreibschutzschalter am Laufwerk oder Kartenleser ausschalten und das Laufwerk neu verbinden.";
 "banner_ro_system" = "macOS hat dieses Laufwerk mit dem eingebauten Nur-Lesen-Treiber aktiviert.";
 "banner_unmounted" = "Dieses Laufwerk ist nicht aktiviert.";
 "busy_body" = "Schließen Sie Dateien und Apps, die dieses Laufwerk verwenden, und versuchen Sie es erneut.";
@@ -38,8 +49,6 @@
 "guide_title" = "Dateisystemerweiterung aktivieren, um auf NTFS zu schreiben";
 "guide_unknown" = "Wird ein NTFS-Laufwerk als schreibgeschützt angezeigt, aktivieren Sie in den Systemeinstellungen die NTFSTool-Dateisystemerweiterung.";
 "guide_waiting" = "Warten, bis der Schalter eingeschaltet ist …";
-"hibernated_body" = "Windows hat dieses Laufwerk im Ruhezustand hinterlassen (Schnellstart ist an oder der PC wurde in den Energiesparmodus statt heruntergefahren). Schreiben könnte jetzt Daten zerstören, daher ist es nur lesbar aktiviert.\n\nLösung: Am Windows-PC mit gedrückter Umschalttaste „Herunterfahren“ wählen (oder Schnellstart ausschalten) und das Laufwerk dann wieder am Mac anschließen.";
-"hibernated_title" = "Windows vollständig herunterfahren";
 "info_writable" = "Beschreibbar";
 "internal_volume" = "Internes Volume";
 "learn_more" = "Mehr erfahren";
@@ -84,7 +93,6 @@
 "state_not_mounted" = "Nicht eingebunden";
 "state_read_only" = "Nur lesen";
 "state_read_write" = "Lesen & Schreiben";
-"state_ro_hibernated" = "Nur Lesen (Windows nicht vollständig heruntergefahren)";
 "type" = "Typ";
 "used" = "Verwendet";
 "version" = "Version";

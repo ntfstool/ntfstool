@@ -4,7 +4,18 @@
 "about_text" = "Lisez et écrivez sur des disques Windows (NTFS) depuis votre Mac.";
 "about_visit" = "Visiter le site";
 "available" = "Disponible";
-"banner_ro_hibernated" = "Ce disque n'a pas été complètement arrêté sous Windows (veille prolongée ou démarrage rapide) : lecture seule.";
+"state_ro_unsafe" = "Lecture seule (mal fermé)";
+"banner_ro_unsafe" = "Windows n'a pas fermé ce disque correctement : lecture seule.";
+"ro_unsafe_title" = "Disque mal fermé";
+"ro_unsafe_body" = "1. Branchez-le au PC Windows.\n2. Maintenez Maj et choisissez « Arrêter ».\n3. Rebranchez-le au Mac.";
+"state_ro_check" = "Lecture seule (à vérifier)";
+"banner_ro_check" = "Windows a signalé ce disque pour vérification : lecture seule.";
+"ro_check_title" = "Disque à vérifier";
+"ro_check_body" = "1. Branchez-le au PC Windows.\n2. Exécutez chkdsk X: /f (X est la lettre du lecteur).\n3. Éjectez-le en toute sécurité, puis rebranchez-le au Mac.";
+"state_ro_protected" = "Lecture seule (protégé en écriture)";
+"banner_ro_protected" = "Ce disque est protégé en écriture : lecture seule.";
+"ro_protected_title" = "Disque protégé en écriture";
+"ro_protected_body" = "Désactivez l'interrupteur de verrouillage du disque ou du lecteur de cartes, puis rebranchez le disque.";
 "banner_ro_system" = "macOS a monté ce disque avec son pilote intégré en lecture seule.";
 "banner_unmounted" = "Ce disque n'est pas monté.";
 "busy_body" = "Fermez les fichiers et apps qui utilisent ce disque, puis réessayez.";
@@ -38,8 +49,6 @@
 "guide_title" = "Activez l'extension de système de fichiers pour écrire sur les disques NTFS";
 "guide_unknown" = "Si un disque NTFS apparaît en lecture seule, activez l'extension de système de fichiers NTFSTool dans Réglages Système.";
 "guide_waiting" = "En attente de l'activation…";
-"hibernated_body" = "Windows a laissé ce disque en veille prolongée (démarrage rapide activé, ou PC mis en veille au lieu d'être éteint). Y écrire maintenant pourrait faire perdre des données, il est donc monté en lecture seule.\n\nSolution : branchez-le au PC Windows, choisissez Arrêter en maintenant Maj (ou désactivez le démarrage rapide), puis rebranchez-le sur le Mac.";
-"hibernated_title" = "Éteignez complètement Windows";
 "info_writable" = "Inscriptible";
 "internal_volume" = "Volume interne";
 "learn_more" = "En savoir plus";
@@ -84,7 +93,6 @@
 "state_not_mounted" = "Non monté";
 "state_read_only" = "Lecture seule";
 "state_read_write" = "Lecture et écriture";
-"state_ro_hibernated" = "Lecture seule (Windows mal éteint)";
 "type" = "Type";
 "used" = "Utilisé";
 "version" = "Version";

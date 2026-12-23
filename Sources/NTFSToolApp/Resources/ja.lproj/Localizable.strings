@@ -4,7 +4,18 @@
 "about_text" = "Mac で Windows（NTFS）ドライブを読み書きできます。";
 "about_visit" = "公式サイトへ";
 "available" = "利用可能";
-"banner_ro_hibernated" = "このドライブは Windows で完全にシャットダウンされていない（休止状態または高速スタートアップ）ため、読み出しのみ可能です。";
+"state_ro_unsafe" = "読み出し専用（終了処理が未完了）";
+"banner_ro_unsafe" = "Windows でこのドライブの終了処理が完了していないため、読み出しのみ可能です。";
+"ro_unsafe_title" = "ドライブの終了処理が未完了です";
+"ro_unsafe_body" = "1. Windows PC に接続します。\n2. Shift キーを押しながら「シャットダウン」を選びます。\n3. Mac に接続し直します。";
+"state_ro_check" = "読み出し専用（チェックが必要）";
+"banner_ro_check" = "このドライブは Windows でチェックが必要と判定されたため、読み出しのみ可能です。";
+"ro_check_title" = "ドライブのチェックが必要です";
+"ro_check_body" = "1. Windows PC に接続します。\n2. chkdsk X: /f を実行します（X はドライブ文字）。\n3. 安全に取り出し、Mac に接続し直します。";
+"state_ro_protected" = "読み出し専用（書き込み禁止）";
+"banner_ro_protected" = "このドライブは書き込み禁止のため、読み出しのみ可能です。";
+"ro_protected_title" = "書き込み禁止になっています";
+"ro_protected_body" = "ドライブまたはカードリーダーのロックスイッチを解除し、接続し直してください。";
 "banner_ro_system" = "このドライブは macOS 標準の読み出し専用ドライバでマウントされています。";
 "banner_unmounted" = "このドライブはマウントされていません。";
 "busy_body" = "このドライブを使用しているファイルや App を閉じてから、もう一度お試しください。";
@@ -38,8 +49,6 @@
 "guide_title" = "ファイルシステム拡張をオンにすると NTFS ドライブに書き込めます";
 "guide_unknown" = "NTFS ドライブが読み出し専用と表示される場合は、システム設定で NTFSTool のファイルシステム拡張をオンにしてください。";
 "guide_waiting" = "スイッチがオンになるのを待っています…";
-"hibernated_body" = "Windows がこのドライブを休止状態のままにしています（高速スタートアップがオン、またはシャットダウンではなくスリープ）。この状態で書き込むとデータを失うおそれがあるため、読み出し専用でマウントしています。\n\n対処法：Windows PC に接続し、Shift キーを押しながら「シャットダウン」を選ぶ（または高速スタートアップをオフにする）と、Mac で書き込めるようになります。";
-"hibernated_title" = "Windows を完全にシャットダウンしてください";
 "info_writable" = "書き込み可能";
 "internal_volume" = "内蔵ボリューム";
 "learn_more" = "詳しく";
@@ -84,7 +93,6 @@
 "state_not_mounted" = "未マウント";
 "state_read_only" = "読み取り専用";
 "state_read_write" = "読み書き可能";
-"state_ro_hibernated" = "読み出し専用（Windows が完全にシャットダウンされていません）";
 "type" = "種類";
 "used" = "使用済み";
 "version" = "バージョン";

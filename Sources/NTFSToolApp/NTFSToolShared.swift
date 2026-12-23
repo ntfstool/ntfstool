@@ -61,8 +61,8 @@ public final class NoNotifier: Notifying {
 /// the buttons it offers. `UserNotifier.post` turns it into a real notification.
 public struct InsertionCard: Equatable, CustomStringConvertible {
     public enum Kind: Equatable {
-        /// Mounted by our driver; `readOnly` is true when Windows was not fully shut down.
-        case mounted(readOnly: Bool)
+        /// Mounted by our driver; `readOnly` is the reason when it could not be mounted writable.
+        case mounted(readOnly: NTFSToolReadOnlyReason?)
         /// Not writable yet (Apple's read-only driver, or not mounted): offer "Make Writable".
         case needsAction
     }
@@ -92,14 +92,14 @@ public enum InsertionAction: String, CaseIterable, Equatable {
 public extension InsertionCard {
     var title: String {
         switch kind {
-        case .mounted(let ro): return L(ro ? "card_mounted_ro_title" : "card_mounted_title", ["name": name])
+        case .mounted(let ro): return L(ro != nil ? "card_mounted_ro_title" : "card_mounted_title", ["name": name])
         case .needsAction: return L("card_needs_title", ["name": name])
         }
     }
 
     var body: String {
         switch kind {
-        case .mounted(let ro): return ro ? L("banner_ro_hibernated") : L("card_mounted_body")
+        case .mounted(let ro): return L(ro.map { "banner_ro_\($0.rawValue)" } ?? "card_mounted_body")
         case .needsAction: return L("card_needs_body")
         }
     }

@@ -19,7 +19,7 @@ enum NTFSToolText {
     static func state(_ s: NTFSToolVolumeState) -> String {
         switch s {
         case .writable: return L("state_read_write")
-        case .readOnlyHibernated: return L("state_ro_hibernated")
+        case .readOnly(let reason): return L("state_ro_\(reason.rawValue)")
         case .readOnlySystem: return L("state_read_only")
         case .unmounted: return L("state_not_mounted")
         }
@@ -31,10 +31,19 @@ enum NTFSToolText {
         return BusyText.of(b)
     }
 
+    /// Banner icon (SF Symbol) for a read-only reason.
+    static func symbol(_ r: NTFSToolReadOnlyReason) -> String {
+        switch r {
+        case .notSafelyClosed: return "exclamationmark.triangle.fill"
+        case .needsCheck: return "stethoscope"
+        case .writeProtected: return "lock.fill"
+        }
+    }
+
     static func color(_ s: NTFSToolVolumeState) -> Color {
         switch s {
         case .writable: return .green
-        case .readOnlyHibernated, .readOnlySystem: return .orange
+        case .readOnly, .readOnlySystem: return .orange
         case .unmounted: return .gray
         }
     }
@@ -141,8 +150,8 @@ struct NTFSToolDetailContent: View {
             switch v.state {
             case .readOnlySystem where !model.showsGuide:
                 Banner(symbol: "lock.fill", tint: .orange, text: L("banner_ro_system"), button: L("make_writable")) { model.makeWritable(v) }
-            case .readOnlyHibernated:
-                Banner(symbol: "moon.zzz.fill", tint: .orange, text: L("banner_ro_hibernated"), button: L("learn_more")) { model.makeWritable(v) }
+            case .readOnly(let reason):
+                Banner(symbol: NTFSToolText.symbol(reason), tint: .orange, text: L("banner_ro_\(reason.rawValue)"), button: L("learn_more")) { model.makeWritable(v) }
             case .unmounted:
                 Banner(symbol: "externaldrive.badge.plus", tint: .accentColor, text: L("banner_unmounted"), button: L("mount")) { model.mount(v) }
             default:

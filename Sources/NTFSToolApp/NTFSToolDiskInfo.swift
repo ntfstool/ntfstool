@@ -36,7 +36,9 @@ public enum NTFSToolDiskInfo {
     ///
     /// - Parameter stat: looks up live mount facts for a mount point (injected
     ///   so tests can fake it; the app passes `liveStat`).
-    public static func volume(_ d: [String: Any], stat: (String) -> NTFSToolMountStat?) -> NTFSToolVolume? {
+    /// - Parameter preflight: looks up the module's safety check result for a BSD
+    ///   name; only called for volumes our module mounted read-only.
+    public static func volume(_ d: [String: Any], stat: (String) -> NTFSToolMountStat?, preflight: (String) -> String? = { _ in nil }) -> NTFSToolVolume? {
         // Only "leaf" media (partitions or unpartitioned disks) carry a file system.
         guard let bsd = d[kDADiskDescriptionMediaBSDNameKey as String] as? String, !bsd.isEmpty,
               (d[kDADiskDescriptionMediaLeafKey as String] as? Bool) == true else { return nil }
@@ -70,7 +72,8 @@ public enum NTFSToolDiskInfo {
                            mediaName: d[kDADiskDescriptionDeviceModelKey as String] as? String ?? "", volumeUUID: uuid,
                            removable: (d[kDADiskDescriptionMediaRemovableKey as String] as? Bool) ?? false)
         let ours = NTFSToolDriverNames.fskitNTFSNames.contains(fsType) ? fsType : nil
-        return NTFSToolVolume(volume: v, state: NTFSToolStateClassifier.state(of: v, fskitType: ours))
+        return NTFSToolVolume(volume: v, state: NTFSToolStateClassifier.state(of: v, fskitType: ours, reason: NTFSToolReadOnlyReason(
+            mediaWritable: (d[kDADiskDescriptionMediaWritableKey as String] as? Bool) ?? true, preflight: preflight(bsd))))
     }
 
     /// Real `statfs` of a mount point, limited to 2 seconds: the mount point of
@@ -97,6 +100,8 @@ public final class DAInventory {
     let lock = NSLock()
     /// Called on the main thread after disks changed.
     public var onChange: () -> Void = {}
+    /// The FSKit module's event log (App Group); without one the reason for a read-only mount is not known exactly.
+    public var moduleLog: EventLog?
 
     public init() {
         session = DASessionCreate(kCFAllocatorDefault)
@@ -146,7 +151,8 @@ public final class DAInventory {
         let list = Array(disks.values)
         lock.unlock()
         return list.compactMap { DADiskCopyDescription($0) as? [String: Any] }
-            .compactMap { NTFSToolDiskInfo.volume($0, stat: NTFSToolDiskInfo.liveStat) }
+            .compactMap { NTFSToolDiskInfo.volume($0, stat: NTFSToolDiskInfo.liveStat,
+                                                      preflight: { bsd in self.moduleLog.flatMap { ModuleLog.preflight(bsd: bsd, in: $0.tail(maxBytes: .max)) } }) }
             .sorted { $0.volume.displayName.localizedStandardCompare($1.volume.displayName) == .orderedAscending }
     }
 }

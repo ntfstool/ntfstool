@@ -4,7 +4,18 @@
 "about_text" = "Mac'inizde Windows (NTFS) sürücülerini okuyun ve yazın.";
 "about_visit" = "Web sitesini ziyaret et";
 "available" = "Kullanılabilir";
-"banner_ro_hibernated" = "Bu sürücü Windows'ta tam kapatılmadı (hazırda bekletme veya hızlı başlatma), bu yüzden yalnızca okunabilir.";
+"state_ro_unsafe" = "Salt okunur (güvenle kapatılmadı)";
+"banner_ro_unsafe" = "Windows bu sürücüyü güvenle kapatmadı, bu yüzden salt okunur.";
+"ro_unsafe_title" = "Sürücü güvenle kapatılmadı";
+"ro_unsafe_body" = "1. Windows bilgisayarınıza takın.\n2. Shift'e basılı tutup Kapat'ı seçin.\n3. Mac'inize yeniden takın.";
+"state_ro_check" = "Salt okunur (denetim gerekli)";
+"banner_ro_check" = "Windows bu sürücüyü denetim için işaretledi, bu yüzden salt okunur.";
+"ro_check_title" = "Sürücünün denetlenmesi gerekiyor";
+"ro_check_body" = "1. Windows bilgisayarınıza takın.\n2. chkdsk X: /f komutunu çalıştırın (X, sürücü harfidir).\n3. Güvenle çıkarıp Mac'inize yeniden takın.";
+"state_ro_protected" = "Salt okunur (yazmaya karşı korumalı)";
+"banner_ro_protected" = "Bu sürücü yazmaya karşı korumalı, bu yüzden salt okunur.";
+"ro_protected_title" = "Sürücü yazmaya karşı korumalı";
+"ro_protected_body" = "Sürücüdeki veya kart okuyucudaki kilit anahtarını kapatıp yeniden takın.";
 "banner_ro_system" = "macOS bu sürücüyü yerleşik salt okunur sürücüyle bağladı.";
 "banner_unmounted" = "Bu sürücü bağlı değil.";
 "busy_body" = "Bu sürücüyü kullanan dosya ve uygulamaları kapatıp yeniden deneyin.";
@@ -38,8 +49,6 @@
 "guide_title" = "NTFS sürücülere yazmak için dosya sistemi uzantısını açın";
 "guide_unknown" = "Bir NTFS sürücü salt okunur görünüyorsa Sistem Ayarları'nda NTFSTool dosya sistemi uzantısını açın.";
 "guide_waiting" = "Anahtarın açılması bekleniyor…";
-"hibernated_body" = "Windows bu sürücüyü hazırda bekletme durumunda bıraktı (hızlı başlatma açık veya bilgisayar kapatılmak yerine uyutuldu). Şimdi yazmak veri kaybına yol açabileceği için salt okunur bağlandı.\n\nÇözüm: Sürücüyü Windows bilgisayara takın, Shift'e basılı tutarak Kapat'ı seçin (veya hızlı başlatmayı kapatın), sonra Mac'e yeniden takın.";
-"hibernated_title" = "Windows'u tamamen kapatın";
 "info_writable" = "Yazılabilir";
 "internal_volume" = "Dahili Bölüm";
 "learn_more" = "Daha fazla bilgi";
@@ -84,7 +93,6 @@
 "state_not_mounted" = "Monte Edilmemiş";
 "state_read_only" = "Salt Okunur";
 "state_read_write" = "Okuma ve Yazma";
-"state_ro_hibernated" = "Salt okunur (Windows tam kapatılmamış)";
 "type" = "Tür";
 "used" = "Kullanılan";
 "version" = "Sürüm";

@@ -83,7 +83,8 @@ and follows the same rules as common FUSE NTFS drivers:
   reports `caseFormat` to match. It is opt-in because names that already differ only in case resolve to one
   file, so opening or deleting one of them can hit the other;
 - extended attributes are stored as NTFS named data streams (the usual `user_xattr` scheme);
-- a hibernated or "Fast Startup" Windows volume is mounted read-only instead of failing.
+- a volume that Windows did not close safely (hibernation, "Fast Startup", unplugged without ejecting) or marked for
+  checking is mounted read-only instead of failing.
 
 Device I/O is plain direct, write-through I/O with block alignment. The official builds add a caching layer and
 other tuning on top; this edition intentionally keeps the simplest correct path so it is easy to follow.
@@ -111,7 +112,7 @@ All side effects go through protocols (`NTFSToolDiskSystem`, `NTFSToolDriverStat
 | Mounted by | Writable? | State |
 | --- | --- | --- |
 | our module (`ntfstooloss`; also `ntfstool` / `ntfspro` from the official builds) | yes | read-write |
-| our module | no | read-only: Windows hibernated / Fast Startup |
+| our module | no | read-only, with the reason: not safely closed, needs `chkdsk`, or write-protected media |
 | Apple's `ntfs` | — | read-only by the system driver → enable the extension |
 | not mounted | — | not mounted |
 
@@ -123,7 +124,7 @@ the UI without a driver, without real disks and without an Apple Developer accou
 | Variable | Meaning |
 | --- | --- |
 | `NTFSTOOL_DEMO=1` | use demo disks |
-| `NTFSTOOL_DEMO_SCENE` | `guide`, `readonly` or `empty` (default: three drives) |
+| `NTFSTOOL_DEMO_SCENE` | `guide`, `readonly`, `needs-check`, `write-protected` or `empty` (default: three drives) |
 | `NTFSTOOL_DEMO_SELECT` | select a volume by name |
 | `NTFSTOOL_DEMO_LANG` | UI language by lproj name, e.g. `zh-Hans`, `ja`, `ar` |
 | `NTFSTOOL_DEMO_SETTINGS` | settings file path; shows the App-menu settings (real builds use the App Group) |

@@ -4,7 +4,18 @@
 "about_text" = "Lee y escribe en unidades de Windows (NTFS) desde tu Mac.";
 "about_visit" = "Visitar el sitio web";
 "available" = "Disponible";
-"banner_ro_hibernated" = "Esta unidad no se apagó del todo en Windows (hibernación o inicio rápido), así que solo se puede leer.";
+"state_ro_unsafe" = "Solo lectura (no se cerró bien)";
+"banner_ro_unsafe" = "Windows no cerró esta unidad de forma segura, así que es de solo lectura.";
+"ro_unsafe_title" = "La unidad no se cerró bien";
+"ro_unsafe_body" = "1. Conéctala al PC con Windows.\n2. Mantén pulsada Mayús y elige «Apagar».\n3. Vuelve a conectarla al Mac.";
+"state_ro_check" = "Solo lectura (requiere revisión)";
+"banner_ro_check" = "Windows marcó esta unidad para revisión, así que es de solo lectura.";
+"ro_check_title" = "La unidad requiere revisión";
+"ro_check_body" = "1. Conéctala al PC con Windows.\n2. Ejecuta chkdsk X: /f (X es la letra de la unidad).\n3. Expúlsala de forma segura y vuelve a conectarla al Mac.";
+"state_ro_protected" = "Solo lectura (protegida)";
+"banner_ro_protected" = "Esta unidad está protegida contra escritura, así que es de solo lectura.";
+"ro_protected_title" = "Unidad protegida contra escritura";
+"ro_protected_body" = "Desactiva el interruptor de bloqueo de la unidad o del lector de tarjetas y vuelve a conectarla.";
 "banner_ro_system" = "macOS montó esta unidad con su controlador integrado de solo lectura.";
 "banner_unmounted" = "Esta unidad no está montada.";
 "busy_body" = "Cierra los archivos y apps que usan esta unidad e inténtalo de nuevo.";
@@ -38,8 +49,6 @@
 "guide_title" = "Activa la extensión del sistema de archivos para escribir en unidades NTFS";
 "guide_unknown" = "Si una unidad NTFS aparece como solo lectura, activa la extensión del sistema de archivos NTFSTool en Ajustes del Sistema.";
 "guide_waiting" = "Esperando a que actives el interruptor…";
-"hibernated_body" = "Windows dejó esta unidad en estado de hibernación (inicio rápido activado o el PC se suspendió en lugar de apagarse). Escribir ahora podría perder datos, así que se montó en solo lectura.\n\nSolución: conéctala al PC con Windows, elige Apagar manteniendo Mayús (o desactiva el inicio rápido) y vuelve a conectarla al Mac.";
-"hibernated_title" = "Apaga Windows por completo";
 "info_writable" = "Escribible";
 "internal_volume" = "Volumen interno";
 "learn_more" = "Más información";
@@ -84,7 +93,6 @@
 "state_not_mounted" = "No montado";
 "state_read_only" = "Solo lectura";
 "state_read_write" = "Lectura y escritura";
-"state_ro_hibernated" = "Solo lectura (Windows no se apagó por completo)";
 "type" = "Tipo";
 "used" = "Usado";
 "version" = "Versión";

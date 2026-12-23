@@ -4,7 +4,18 @@
 "about_text" = "Leia e grave em unidades Windows (NTFS) no seu Mac.";
 "about_visit" = "Visitar o site";
 "available" = "Disponível";
-"banner_ro_hibernated" = "Esta unidade não foi totalmente desligada no Windows (hibernação ou inicialização rápida), então só pode ser lida.";
+"state_ro_unsafe" = "Somente leitura (mal fechada)";
+"banner_ro_unsafe" = "O Windows não fechou esta unidade com segurança, por isso ela está somente leitura.";
+"ro_unsafe_title" = "Unidade não fechada com segurança";
+"ro_unsafe_body" = "1. Conecte-a ao PC com Windows.\n2. Segure Shift e escolha “Desligar”.\n3. Conecte-a novamente ao Mac.";
+"state_ro_check" = "Somente leitura (a verificar)";
+"banner_ro_check" = "O Windows marcou esta unidade para verificação, por isso ela está somente leitura.";
+"ro_check_title" = "Unidade precisa de verificação";
+"ro_check_body" = "1. Conecte-a ao PC com Windows.\n2. Execute chkdsk X: /f (X é a letra da unidade).\n3. Ejete-a com segurança e conecte-a novamente ao Mac.";
+"state_ro_protected" = "Somente leitura (protegida)";
+"banner_ro_protected" = "Esta unidade está protegida contra gravação e só permite leitura.";
+"ro_protected_title" = "Unidade protegida contra gravação";
+"ro_protected_body" = "Desative a trava na unidade ou no leitor de cartões e conecte-a novamente.";
 "banner_ro_system" = "O macOS montou esta unidade com o driver nativo somente leitura.";
 "banner_unmounted" = "Esta unidade não está montada.";
 "busy_body" = "Feche os arquivos e apps que usam esta unidade e tente novamente.";
@@ -38,8 +49,6 @@
 "guide_title" = "Ative a extensão de sistema de arquivos para gravar em unidades NTFS";
 "guide_unknown" = "Se uma unidade NTFS aparecer como somente leitura, ative a extensão de sistema de arquivos NTFSTool nos Ajustes do Sistema.";
 "guide_waiting" = "Aguardando você ativar a chave…";
-"hibernated_body" = "O Windows deixou esta unidade em hibernação (inicialização rápida ativada ou o PC foi suspenso em vez de desligado). Gravar agora pode perder dados, por isso ela foi montada somente para leitura.\n\nSolução: conecte-a ao PC com Windows, escolha Desligar segurando Shift (ou desative a inicialização rápida) e conecte-a novamente ao Mac.";
-"hibernated_title" = "Desligue o Windows por completo";
 "info_writable" = "Gravável";
 "internal_volume" = "Volume interno";
 "learn_more" = "Saiba mais";
@@ -84,7 +93,6 @@
 "state_not_mounted" = "Não Montado";
 "state_read_only" = "Somente Leitura";
 "state_read_write" = "Leitura e gravação";
-"state_ro_hibernated" = "Somente leitura (Windows não foi desligado por completo)";
 "type" = "Tipo";
 "used" = "Usado";
 "version" = "Versão";

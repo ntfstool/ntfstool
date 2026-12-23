@@ -4,7 +4,18 @@
 "about_text" = "Read and write Windows (NTFS) drives on your Mac.";
 "about_visit" = "Visit Website";
 "available" = "Available";
-"banner_ro_hibernated" = "This drive wasn't fully shut down in Windows (hibernation or Fast Startup), so it can only be read.";
+"state_ro_unsafe" = "Read-only (not safely closed)";
+"banner_ro_unsafe" = "Windows didn't close this drive safely, so it's read-only.";
+"ro_unsafe_title" = "Drive Not Safely Closed";
+"ro_unsafe_body" = "1. Connect it to your Windows PC.\n2. Hold Shift and choose Shut Down.\n3. Reconnect it to your Mac.";
+"state_ro_check" = "Read-only (needs checking)";
+"banner_ro_check" = "Windows marked this drive for checking, so it's read-only.";
+"ro_check_title" = "Drive Needs Checking";
+"ro_check_body" = "1. Connect it to your Windows PC.\n2. Run chkdsk X: /f (X is the drive letter).\n3. Eject it safely, then reconnect it to your Mac.";
+"state_ro_protected" = "Read-only (write-protected)";
+"banner_ro_protected" = "This drive is write-protected, so it's read-only.";
+"ro_protected_title" = "Drive Is Write-Protected";
+"ro_protected_body" = "Turn off the lock switch on the drive or card reader, then reconnect it.";
 "banner_ro_system" = "macOS mounted this drive with its built-in read-only driver.";
 "banner_unmounted" = "This drive isn't mounted.";
 "busy_body" = "Close the files and apps that are using this drive, then try again.";
@@ -38,8 +49,6 @@
 "guide_title" = "Turn On the File System Extension to Write to NTFS Drives";
 "guide_unknown" = "If an NTFS drive shows as read-only, turn on the NTFSTool file system extension in System Settings.";
 "guide_waiting" = "Waiting for the switch to be turned on…";
-"hibernated_body" = "Windows left this drive in a hibernated state (Fast Startup is on, or the PC was put to sleep instead of shut down). Writing to it now could lose data, so it's mounted read-only.\n\nTo fix: connect it to the Windows PC, choose Shut Down while holding Shift (or turn off Fast Startup), then plug it into your Mac again.";
-"hibernated_title" = "Shut Down Windows Completely";
 "info_writable" = "Writable";
 "internal_volume" = "Internal Volume";
 "learn_more" = "Learn More";
@@ -84,7 +93,6 @@
 "state_not_mounted" = "Not Mounted";
 "state_read_only" = "Read-Only";
 "state_read_write" = "Read & Write";
-"state_ro_hibernated" = "Read-only (Windows not fully shut down)";
 "type" = "Type";
 "used" = "Used";
 "version" = "Version";

@@ -4,7 +4,18 @@
 "about_text" = "Soma na uandike kwenye diski za Windows (NTFS) kwenye Mac yako.";
 "about_visit" = "Tembelea tovuti";
 "available" = "Inapatikana";
-"banner_ro_hibernated" = "Diski hii haikuzimwa kabisa kwenye Windows (hibernation au Fast Startup), kwa hiyo inasomeka tu.";
+"state_ro_unsafe" = "Kusoma tu (haikufungwa salama)";
+"banner_ro_unsafe" = "Windows haikufunga diski hii kwa usalama, kwa hiyo inasomeka tu.";
+"ro_unsafe_title" = "Diski haikufungwa kwa usalama";
+"ro_unsafe_body" = "1. Iunganishe kwenye kompyuta ya Windows.\n2. Shikilia Shift na uchague Shut down.\n3. Iunganishe tena kwenye Mac.";
+"state_ro_check" = "Kusoma tu (inahitaji ukaguzi)";
+"banner_ro_check" = "Windows imeweka alama kuwa diski hii inahitaji ukaguzi, kwa hiyo inasomeka tu.";
+"ro_check_title" = "Diski inahitaji ukaguzi";
+"ro_check_body" = "1. Iunganishe kwenye kompyuta ya Windows.\n2. Endesha chkdsk X: /f (X ni herufi ya diski).\n3. Itoe kwa usalama, kisha iunganishe tena kwenye Mac.";
+"state_ro_protected" = "Kusoma tu (imezuiwa kuandikwa)";
+"banner_ro_protected" = "Diski hii imezuiwa kuandikwa, kwa hiyo inasomeka tu.";
+"ro_protected_title" = "Diski imezuiwa kuandikwa";
+"ro_protected_body" = "Zima swichi ya kufuli kwenye diski au kisoma kadi, kisha iunganishe tena.";
 "banner_ro_system" = "macOS imeweka diski hii kwa kiendeshi chake cha kusoma tu.";
 "banner_unmounted" = "Diski hii haijawekwa.";
 "busy_body" = "Funga faili na programu zinazotumia diski hii, kisha ujaribu tena.";
@@ -38,8 +49,6 @@
 "guide_title" = "Washa kiendelezi cha mfumo wa faili ili kuandika kwenye diski za NTFS";
 "guide_unknown" = "Ikiwa diski ya NTFS inaonekana ya kusoma tu, washa kiendelezi cha mfumo wa faili cha NTFSTool kwenye Mipangilio ya Mfumo.";
 "guide_waiting" = "Inasubiri swichi iwashwe…";
-"hibernated_body" = "Windows imeacha diski hii katika hali ya hibernation (Fast Startup imewashwa, au kompyuta iliwekwa usingizini badala ya kuzimwa). Kuandika sasa kunaweza kupoteza data, kwa hiyo imewekwa kwa kusoma tu.\n\nSuluhisho: iunganishe kwenye kompyuta ya Windows, chagua Zima huku umeshikilia Shift (au zima Fast Startup), kisha uichomeke tena kwenye Mac.";
-"hibernated_title" = "Zima Windows kabisa";
 "info_writable" = "Inaandikika";
 "internal_volume" = "Kiasi cha Ndani";
 "learn_more" = "Jifunze zaidi";
@@ -84,7 +93,6 @@
 "state_not_mounted" = "Haijafungwa";
 "state_read_only" = "Kusoma tu";
 "state_read_write" = "Kusoma na Kuandika";
-"state_ro_hibernated" = "Kusoma tu (Windows haikuzimwa kabisa)";
 "type" = "Aina";
 "used" = "Imetumika";
 "version" = "Toleo";

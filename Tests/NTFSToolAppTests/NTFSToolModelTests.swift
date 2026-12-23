@@ -168,22 +168,42 @@ final class NTFSToolModelTests: XCTestCase {
         XCTAssertEqual(sys.calls, [], "nothing was unmounted, so nothing is mounted back")
     }
 
-    func testUnmountedDriveMountsAndHibernatedOneExplains() {
+    func testUnmountedDriveMountsAndReadOnlyOneExplains() {
         let d = sys.disks.firstIndex { $0.volume.id == "disk6s1" }!
         sys.disks[d].physical = false
         model.mount(v("disk6s1"))
         XCTAssertEqual(v("disk6s1").state, .writable)
 
-        sys.hibernated = ["disk6s1"]
+        sys.readOnlyReasons = ["disk6s1": .notSafelyClosed]
         _ = sys.unmount("disk6s1")
         model.refresh()
         model.mount(v("disk6s1"))
-        XCTAssertEqual(v("disk6s1").state, .readOnlyHibernated)
-        XCTAssertTrue(presenter.shown("hibernated_title"))
+        XCTAssertEqual(v("disk6s1").state, .readOnly(.notSafelyClosed))
+        XCTAssertTrue(presenter.shown("ro_unsafe_title"))
         let n = sys.calls.count
         model.makeWritable(v("disk6s1"))
-        XCTAssertEqual(sys.calls.count, n, "a hibernated drive is only explained, never remounted again")
-        XCTAssertEqual(presenter.alerts.filter { $0.title == L("hibernated_title") }.count, 2)
+        XCTAssertEqual(sys.calls.count, n, "a read-only drive is only explained, never remounted again")
+        XCTAssertEqual(presenter.alerts.filter { $0.title == L("ro_unsafe_title") }.count, 2)
+    }
+
+    func testEachReadOnlyReasonExplainsItsOwnFix() {
+        sys.disks[sys.disks.firstIndex { $0.volume.id == "disk6s1" }!].physical = false
+        for reason in NTFSToolReadOnlyReason.allCases {
+            sys.readOnlyReasons = ["disk6s1": reason]
+            _ = sys.unmount("disk6s1")
+            _ = sys.mount("disk6s1")
+            model.refresh()
+            XCTAssertEqual(v("disk6s1").state, .readOnly(reason))
+            model.makeWritable(v("disk6s1"))
+            XCTAssertEqual(presenter.alerts.last?.title, L("ro_\(reason.rawValue)_title"))
+            XCTAssertEqual(presenter.alerts.last?.message, L("ro_\(reason.rawValue)_body"))
+            let card = InsertionCard(volumeID: "disk6s1", name: "X", kind: .mounted(readOnly: reason))
+            XCTAssertEqual(card.body, L("banner_ro_\(reason.rawValue)"))
+            for prefix in ["state_ro_\(reason.rawValue)", "banner_ro_\(reason.rawValue)", "ro_\(reason.rawValue)_title", "ro_\(reason.rawValue)_body"] {
+                XCTAssertNotEqual(L(prefix), prefix, "missing text")
+            }
+        }
+        XCTAssertEqual(Set(NTFSToolReadOnlyReason.allCases.map { L("ro_\($0.rawValue)_title") }).count, 3)
     }
 
     func testEjectResults() {
@@ -271,11 +291,15 @@ final class NTFSToolModelTests: XCTestCase {
         let (s, _) = NTFSToolDemo.scene("readonly")
         let states = s.volumes().map { NTFSToolVolume(volume: $0.volume, state: $0.state) }
         for v in states {
-            XCTAssertEqual(model.showsProLink(for: v), v.state == .readOnlyHibernated, "\(v.id) \(v.state)")
+            XCTAssertEqual(model.showsProLink(for: v), v.state == .readOnly(.notSafelyClosed), "\(v.id) \(v.state)")
         }
         var ro = states[0]
         ro.state = .readOnlySystem
         XCTAssertFalse(model.showsProLink(for: ro), "the extension guide handles this case")
+        ro.state = .readOnly(.needsCheck)
+        XCTAssertTrue(model.showsProLink(for: ro))
+        ro.state = .readOnly(.writeProtected)
+        XCTAssertFalse(model.showsProLink(for: ro), "a lock switch needs no other app")
     }
 
     func testUserFacingStringsHaveNoPurchaseWording() {
@@ -313,7 +337,7 @@ final class NTFSToolModelTests: XCTestCase {
         let ro = DemoDiskSystem.vol("disk1s1", "A", size: 10, used: 1, writable: false)
         let un = DemoDiskSystem.vol("disk1s1", "A", size: 10, used: 1, mounted: false, writable: false)
         XCTAssertEqual(NTFSToolStateClassifier.state(of: w, fskitType: "ntfstooloss"), .writable)
-        XCTAssertEqual(NTFSToolStateClassifier.state(of: ro, fskitType: "ntfstooloss"), .readOnlyHibernated)
+        XCTAssertEqual(NTFSToolStateClassifier.state(of: ro, fskitType: "ntfstooloss"), .readOnly(.notSafelyClosed))
         XCTAssertEqual(NTFSToolStateClassifier.state(of: ro, fskitType: nil), .readOnlySystem)
         XCTAssertEqual(NTFSToolStateClassifier.state(of: un, fskitType: nil), .unmounted)
         XCTAssertTrue(NTFSToolStateClassifier.visible(w))
@@ -351,7 +375,9 @@ final class NTFSToolModelTests: XCTestCase {
     func testDemoScenes() {
         XCTAssertEqual(NTFSToolDemo.scene("guide").1.current, .needsEnable)
         XCTAssertEqual(NTFSToolDemo.scene("guide").0.disks.first?.state, .readOnlySystem)
-        XCTAssertEqual(NTFSToolDemo.scene("readonly").0.disks.first?.state, .readOnlyHibernated)
+        XCTAssertEqual(NTFSToolDemo.scene("readonly").0.disks.first?.state, .readOnly(.notSafelyClosed))
+        XCTAssertEqual(NTFSToolDemo.scene("needs-check").0.disks.first?.state, .readOnly(.needsCheck))
+        XCTAssertEqual(NTFSToolDemo.scene("write-protected").0.disks.first?.state, .readOnly(.writeProtected))
         XCTAssertTrue(NTFSToolDemo.scene("empty").0.disks.isEmpty)
         XCTAssertEqual(NTFSToolDemo.scene(nil).0.disks.count, 3)
         let s = DemoDiskSystem(disks: [])
@@ -445,7 +471,7 @@ final class NTFSToolDiskInfoTests: XCTestCase {
         XCTAssertFalse(v.volume.isWritable)
     }
 
-    func testOurModuleMountsAndHibernated() throws {
+    func testOurModuleMountsAndReadOnly() throws {
         for name in NTFSToolDriverNames.fskitNTFSNames {
             var d = Self.appleRO
             d["DAVolumeKind"] = name
@@ -458,8 +484,28 @@ final class NTFSToolDiskInfoTests: XCTestCase {
             XCTAssertEqual(w.volume.busProtocol, "USB")
             XCTAssertEqual(w.volume.mediaName, "Extreme 55AE")
             XCTAssertEqual(w.volume.volumeUUID, "6A1C7E2F-3B7D-4C1A-9F2E-000000000001")
-            XCTAssertEqual(NTFSToolDiskInfo.volume(d, stat: stat(name, ro: true))?.state, .readOnlyHibernated, name)
+            XCTAssertEqual(NTFSToolDiskInfo.volume(d, stat: stat(name, ro: true))?.state, .readOnly(.notSafelyClosed), name)
         }
+    }
+
+    func testReadOnlyReasonFromMediaAndModuleLog() throws {
+        var d = Self.appleRO
+        d["DAVolumeKind"] = "ntfstooloss"
+        func state(_ preflight: String?) -> NTFSToolVolumeState? {
+            NTFSToolDiskInfo.volume(d, stat: stat("ntfstooloss", ro: true), preflight: { $0 == "disk6s1" ? preflight : "wrong disk" })?.state
+        }
+        d["DAMediaWritable"] = true
+        XCTAssertEqual(state("volume_dirty"), .readOnly(.needsCheck))
+        for other in ["hibernated_or_fast_startup", "logfile_unclean", "clean", nil] {
+            XCTAssertEqual(state(other), .readOnly(.notSafelyClosed), other ?? "nil")
+        }
+        d["DAMediaWritable"] = false
+        XCTAssertEqual(state("clean"), .readOnly(.writeProtected))
+        XCTAssertEqual(state(nil), .readOnly(.writeProtected), "known without the module's log")
+        // Writable and Apple mounts never look at the log.
+        _ = NTFSToolDiskInfo.volume(d, stat: stat("ntfstooloss", ro: false), preflight: { _ in XCTFail("not needed"); return nil })
+        d["DAVolumeKind"] = "ntfs"
+        _ = NTFSToolDiskInfo.volume(d, stat: stat("ntfs", ro: true), preflight: { _ in XCTFail("not needed"); return nil })
     }
 
     func testUnmountedAndFiltering() {
@@ -559,7 +605,7 @@ final class NTFSToolInsertionTests: XCTestCase {
         sys.plugIn(DemoDiskSystem.vol("disk9s1", "NEW", size: 1, used: 0, writable: false))
         model.diskChanged()
         XCTAssertEqual(cards.count, 1)
-        XCTAssertEqual(cards[0].kind, .mounted(readOnly: false))
+        XCTAssertEqual(cards[0].kind, .mounted(readOnly: nil))
         XCTAssertEqual(cards[0].actions, [.open, .eject])
         XCTAssertEqual(cards[0].volumeID, "disk9s1")
         XCTAssertTrue(cards[0].title.contains("NEW"))
@@ -583,10 +629,10 @@ final class NTFSToolInsertionTests: XCTestCase {
         model.performInsertion(volumeID: "disk9s1", action: .mount)
         XCTAssertEqual(drv.opened, 1, "clicking it starts the extension guide")
         sys.driverEnabled = true
-        sys.hibernated = ["disk10s1"]
+        sys.readOnlyReasons = ["disk10s1": .needsCheck]
         sys.plugIn(DemoDiskSystem.vol("disk10s1", "HIB", size: 1, used: 0, writable: false))
         model.diskChanged()
-        XCTAssertEqual(cards.last?.kind, .mounted(readOnly: true), "hibernated: mounted, but read-only")
-        XCTAssertEqual(cards.last?.body, L("banner_ro_hibernated"))
+        XCTAssertEqual(cards.last?.kind, .mounted(readOnly: .needsCheck), "mounted, but read-only")
+        XCTAssertEqual(cards.last?.body, L("banner_ro_check"))
     }
 }

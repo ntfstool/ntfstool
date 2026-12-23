@@ -23,14 +23,32 @@ import DiskArbitration
 import Foundation
 import NTFSToolCore
 
+/// Why our module mounted a volume read-only.
+public enum NTFSToolReadOnlyReason: String, CaseIterable {
+    /// Windows did not close the volume: hibernation, Fast Startup, or the drive
+    /// was unplugged without ejecting. Also used when the reason is not known
+    /// (a build without an App Group cannot read the module's log).
+    case notSafelyClosed = "unsafe"
+    /// Windows marked the volume dirty; it stays that way until `chkdsk /f` ran.
+    case needsCheck = "check"
+    /// The media itself refuses writes, e.g. the lock switch of an SD card.
+    case writeProtected = "protected"
+
+    /// - Parameters:
+    ///   - mediaWritable: whether the device accepts writes.
+    ///   - preflight: the module's safety check result (see `ModuleLog`), if known.
+    public init(mediaWritable: Bool, preflight: String?) {
+        if !mediaWritable { self = .writeProtected } else if preflight == "volume_dirty" { self = .needsCheck } else { self = .notSafelyClosed }
+    }
+}
+
 /// The state of one NTFS volume, as shown in the list.
 public enum NTFSToolVolumeState: Equatable {
     /// Mounted read-write by our FSKit module.
     case writable
-    /// Mounted by our module, but read-only: Windows left the volume in a
-    /// hibernated / Fast Startup state (or the media is write-protected), and
-    /// writing to it could lose data.
-    case readOnlyHibernated
+    /// Mounted by our module, but read-only, because writing is not possible or
+    /// could lose data.
+    case readOnly(NTFSToolReadOnlyReason)
     /// Mounted by Apple's built-in NTFS driver, which is read-only. Happens when
     /// the extension is off, or the drive was mounted before it was turned on.
     case readOnlySystem
@@ -100,14 +118,14 @@ public enum NTFSToolStateClassifier {
     /// Classifies a volume.
     /// - Parameter fskitType: the mount's file system type if it is one of our
     ///   module's short names (see `NTFSToolDriverNames`), otherwise nil.
+    /// - Parameter reason: why our module mounted it read-only; only evaluated in that case.
     ///
     /// Rules: not mounted -> `.unmounted`; mounted by our module -> writable or,
-    /// if the module mounted it read-only, `.readOnlyHibernated` (the module
-    /// only does that when Windows did not shut down cleanly); mounted by
-    /// anything else (Apple's `ntfs`) -> `.readOnlySystem`.
-    public static func state(of v: DiskVolume, fskitType: String?) -> NTFSToolVolumeState {
+    /// if the module mounted it read-only, `.readOnly` with the reason; mounted
+    /// by anything else (Apple's `ntfs`) -> `.readOnlySystem`.
+    public static func state(of v: DiskVolume, fskitType: String?, reason: @autoclosure () -> NTFSToolReadOnlyReason = .notSafelyClosed) -> NTFSToolVolumeState {
         guard v.isMounted else { return .unmounted }
-        if fskitType != nil { return v.isWritable ? .writable : .readOnlyHibernated }
+        if fskitType != nil { return v.isWritable ? .writable : .readOnly(reason()) }
         return .readOnlySystem
     }
 
@@ -229,8 +247,8 @@ public class DemoDiskSystem: NTFSToolDiskSystem {
     /// Whether the extension is on: decides if mounts use our module (writable)
     /// or Apple's read-only driver.
     public var driverEnabled = true
-    /// Volumes that simulate a hibernated Windows: our module mounts them read-only.
-    public var hibernated: Set<String> = []
+    /// Volumes that our module mounts read-only, and why.
+    public var readOnlyReasons: [String: NTFSToolReadOnlyReason] = [:]
     /// Simulates the sandbox refusing to mount physical drives (the real behavior).
     public var denyPhysicalMount = true
     /// What `eject` should return (to test failure paths).
@@ -272,7 +290,7 @@ public class DemoDiskSystem: NTFSToolDiskSystem {
 
     /// The state a fresh mount would get, following the same rules as the system.
     func mountedState(_ id: String) -> NTFSToolVolumeState {
-        !driverEnabled ? .readOnlySystem : (hibernated.contains(id) ? .readOnlyHibernated : .writable)
+        !driverEnabled ? .readOnlySystem : (readOnlyReasons[id].map { .readOnly($0) } ?? .writable)
     }
 
     public func unmount(_ id: String) -> NTFSToolDiskResult {

@@ -4,7 +4,18 @@
 "about_text" = "在 Mac 上讀寫 Windows（NTFS）磁碟。";
 "about_visit" = "造訪官網";
 "available" = "可用";
-"banner_ro_hibernated" = "這個磁碟在 Windows 中沒有完全關機（休眠或「快速啟動」），只能讀取。";
+"state_ro_unsafe" = "唯讀（未安全關閉）";
+"banner_ro_unsafe" = "Windows 未安全關閉此磁碟，目前只能讀取。";
+"ro_unsafe_title" = "磁碟未安全關閉";
+"ro_unsafe_body" = "1. 接回 Windows 電腦\n2. 按住 Shift 鍵點「關機」\n3. 重新接到 Mac";
+"state_ro_check" = "唯讀（需要檢查）";
+"banner_ro_check" = "Windows 標記此磁碟需要檢查，目前只能讀取。";
+"ro_check_title" = "磁碟需要檢查";
+"ro_check_body" = "1. 接回 Windows 電腦\n2. 執行 chkdsk X: /f（X 為磁碟機代號）\n3. 安全退出，再接到 Mac";
+"state_ro_protected" = "唯讀（防寫保護）";
+"banner_ro_protected" = "此磁碟已開啟防寫保護，目前只能讀取。";
+"ro_protected_title" = "磁碟已開啟防寫保護";
+"ro_protected_body" = "關閉磁碟或讀卡機上的防寫開關，再重新接上。";
 "banner_ro_system" = "macOS 內建驅動程式以唯讀方式掛載了這個磁碟。";
 "banner_unmounted" = "這個磁碟尚未掛載。";
 "busy_body" = "請先關閉正在使用這個磁碟的檔案和 App，然後再試。";
@@ -38,8 +49,6 @@
 "guide_title" = "打開檔案系統延伸功能，即可寫入 NTFS 磁碟";
 "guide_unknown" = "如果 NTFS 磁碟顯示為唯讀，請在系統設定中打開 NTFSTool 檔案系統延伸功能。";
 "guide_waiting" = "正在等待你打開開關…";
-"hibernated_body" = "Windows 讓這個磁碟處於休眠狀態（開啟了「快速啟動」，或電腦是睡眠而不是關機）。此時寫入可能遺失資料，所以只以唯讀方式掛載。\n\n解決方法：把它接回 Windows 電腦，按住 Shift 點「關機」（或關閉「快速啟動」），然後再插到 Mac 上。";
-"hibernated_title" = "請在 Windows 中完全關機";
 "info_writable" = "可寫";
 "internal_volume" = "內建卷宗";
 "learn_more" = "了解原因";
@@ -84,7 +93,6 @@
 "state_not_mounted" = "未安裝";
 "state_read_only" = "唯讀";
 "state_read_write" = "可讀寫";
-"state_ro_hibernated" = "唯讀（Windows 未完全關機）";
 "type" = "類型";
 "used" = "已使用";
 "version" = "版本";

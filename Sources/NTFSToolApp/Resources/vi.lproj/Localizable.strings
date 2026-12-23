@@ -4,7 +4,18 @@
 "about_text" = "Đọc và ghi ổ đĩa Windows (NTFS) trên máy Mac.";
 "about_visit" = "Truy cập trang web";
 "available" = "Khả dụng";
-"banner_ro_hibernated" = "Ổ này chưa được tắt hẳn trong Windows (ngủ đông hoặc Khởi động nhanh) nên chỉ đọc được.";
+"state_ro_unsafe" = "Chỉ đọc (chưa đóng an toàn)";
+"banner_ro_unsafe" = "Windows chưa đóng ổ này an toàn nên chỉ đọc được.";
+"ro_unsafe_title" = "Ổ chưa được đóng an toàn";
+"ro_unsafe_body" = "1. Cắm ổ vào máy Windows.\n2. Giữ phím Shift và chọn Tắt máy (Shut down).\n3. Cắm lại vào Mac.";
+"state_ro_check" = "Chỉ đọc (cần kiểm tra)";
+"banner_ro_check" = "Windows đánh dấu ổ này cần kiểm tra nên chỉ đọc được.";
+"ro_check_title" = "Ổ cần được kiểm tra";
+"ro_check_body" = "1. Cắm ổ vào máy Windows.\n2. Chạy chkdsk X: /f (X là ký tự ổ đĩa).\n3. Tháo ổ an toàn rồi cắm lại vào Mac.";
+"state_ro_protected" = "Chỉ đọc (chống ghi)";
+"banner_ro_protected" = "Ổ này đang bật chống ghi nên chỉ đọc được.";
+"ro_protected_title" = "Ổ đang bật chống ghi";
+"ro_protected_body" = "Tắt khóa chống ghi trên ổ hoặc đầu đọc thẻ, rồi cắm lại.";
 "banner_ro_system" = "macOS đã gắn ổ này bằng trình điều khiển chỉ đọc có sẵn.";
 "banner_unmounted" = "Ổ này chưa được gắn.";
 "busy_body" = "Hãy đóng các tệp và ứng dụng đang dùng ổ này rồi thử lại.";
@@ -38,8 +49,6 @@
 "guide_title" = "Bật phần mở rộng hệ thống tệp để ghi vào ổ NTFS";
 "guide_unknown" = "Nếu ổ NTFS hiển thị chỉ đọc, hãy bật phần mở rộng hệ thống tệp NTFSTool trong Cài đặt hệ thống.";
 "guide_waiting" = "Đang chờ bạn bật công tắc…";
-"hibernated_body" = "Windows để ổ này ở trạng thái ngủ đông (đang bật Khởi động nhanh, hoặc máy được cho ngủ thay vì tắt). Ghi lúc này có thể mất dữ liệu nên ổ được gắn ở chế độ chỉ đọc.\n\nCách khắc phục: cắm ổ vào máy Windows, giữ Shift và chọn Tắt máy (hoặc tắt Khởi động nhanh), rồi cắm lại vào Mac.";
-"hibernated_title" = "Tắt hẳn Windows";
 "info_writable" = "Có thể ghi";
 "internal_volume" = "Ổ đĩa trong";
 "learn_more" = "Tìm hiểu thêm";
@@ -84,7 +93,6 @@
 "state_not_mounted" = "Chưa gắn";
 "state_read_only" = "Chỉ đọc";
 "state_read_write" = "Đọc và ghi";
-"state_ro_hibernated" = "Chỉ đọc (Windows chưa tắt hẳn)";
 "type" = "Loại";
 "used" = "Đã sử dụng";
 "version" = "Phiên bản";

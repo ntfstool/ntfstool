@@ -91,9 +91,9 @@ public final class NTFSToolModel: ObservableObject {
     public var suggestsGuide: Bool { driver == .unknown && volumes.contains { $0.state == .readOnlySystem } }
 
     /// Whether to show the quiet "Learn about NTFSTool Pro" link for a volume.
-    /// Only where this app genuinely cannot help: the drive is read-only because
-    /// Windows was not fully shut down, which this app does not repair.
-    public func showsProLink(for v: NTFSToolVolume) -> Bool { v.state == .readOnlyHibernated }
+    /// Only where this app genuinely cannot help: Windows left the drive in a
+    /// state that this app does not repair. A lock switch needs no other app.
+    public func showsProLink(for v: NTFSToolVolume) -> Bool { v.state == .readOnly(.notSafelyClosed) || v.state == .readOnly(.needsCheck) }
 
     func ui(_ block: @escaping () -> Void) { exec.publish(block) }
 
@@ -125,8 +125,8 @@ public final class NTFSToolModel: ObservableObject {
             for v in vols where !seen.contains(v.id) {
                 let kind: InsertionCard.Kind
                 switch v.state {
-                case .writable: kind = .mounted(readOnly: false)
-                case .readOnlyHibernated: kind = .mounted(readOnly: true)
+                case .writable: kind = .mounted(readOnly: nil)
+                case .readOnly(let reason): kind = .mounted(readOnly: reason)
                 case .readOnlySystem, .unmounted: kind = .needsAction
                 }
                 let card = InsertionCard(volumeID: v.id, name: v.volume.displayName, kind: kind)
@@ -140,6 +140,11 @@ public final class NTFSToolModel: ObservableObject {
 
     func alert(_ title: String, _ message: String, style: AlertStyle = .warning) {
         _ = presenter.alert(title: L(title), message: L(message), buttons: [L("done")], style: style)
+    }
+
+    /// Explains why a volume is read-only and how to fix it.
+    func explain(_ reason: NTFSToolReadOnlyReason) {
+        alert("ro_\(reason.rawValue)_title", "ro_\(reason.rawValue)_body", style: .info)
     }
 
     // MARK: Volume actions
@@ -158,7 +163,7 @@ public final class NTFSToolModel: ObservableObject {
 
     /// The make-writable flow:
     ///
-    /// 1. Hibernated volumes cannot be fixed here: explain why and stop.
+    /// 1. Volumes our module had to mount read-only cannot be fixed here: explain why and stop.
     /// 2. Extension off: start the guide instead (unless `quiet`).
     /// 3. If Apple's read-only driver has it mounted, unmount it first.
     /// 4. Ask DiskArbitration to mount it again; with the extension on, the
@@ -168,8 +173,8 @@ public final class NTFSToolModel: ObservableObject {
     func makeWritableFlow(_ v: NTFSToolVolume, quiet: Bool = false) {
         switch v.state {
         case .writable: return
-        case .readOnlyHibernated:
-            alert("hibernated_title", "hibernated_body", style: .info)
+        case .readOnly(let reason):
+            explain(reason)
             return
         case .readOnlySystem, .unmounted:
             break
@@ -198,8 +203,8 @@ public final class NTFSToolModel: ObservableObject {
             notifier.notify(id: "mounted-\(v.id)", title: L("notify_writable_title"), body: L("notify_writable_body", ["name": v.volume.displayName]))
             return
         }
-        if r == .ok, after?.state == .readOnlyHibernated {
-            alert("hibernated_title", "hibernated_body", style: .info)
+        if r == .ok, case .readOnly(let reason)? = after?.state {
+            explain(reason)
             return
         }
         reconnectFlow(v, unmountedAlready: true)
@@ -260,7 +265,7 @@ public final class NTFSToolModel: ObservableObject {
         }
         caseInsensitive = on
         // The module reads the setting when it mounts a drive; drives mounted now keep the old behavior.
-        if volumes.contains(where: { $0.state == .writable || $0.state == .readOnlyHibernated }) {
+        if volumes.contains(where: { $0.volume.isMounted && $0.state != .readOnlySystem }) {
             alert("nocase_reconnect_title", "nocase_reconnect_body", style: .info)
         }
     }

@@ -4,7 +4,18 @@
 "about_text" = "在 Mac 上读写 Windows（NTFS）磁盘。";
 "about_visit" = "访问官网";
 "available" = "可用";
-"banner_ro_hibernated" = "这块磁盘在 Windows 中没有完全关机（休眠或“快速启动”），只能读取。";
+"state_ro_unsafe" = "只读（未安全关闭）";
+"banner_ro_unsafe" = "Windows 未安全关闭此磁盘，目前只能读取。";
+"ro_unsafe_title" = "磁盘未安全关闭";
+"ro_unsafe_body" = "1. 接回 Windows 电脑\n2. 按住 Shift 点“关机”\n3. 重新插到 Mac";
+"state_ro_check" = "只读（需要检查）";
+"banner_ro_check" = "Windows 标记此磁盘需要检查，目前只能读取。";
+"ro_check_title" = "磁盘需要检查";
+"ro_check_body" = "1. 接回 Windows 电脑\n2. 运行 chkdsk X: /f（X 为盘符）\n3. 安全弹出，再插到 Mac";
+"state_ro_protected" = "只读（写保护）";
+"banner_ro_protected" = "此磁盘已开启写保护，目前只能读取。";
+"ro_protected_title" = "磁盘已写保护";
+"ro_protected_body" = "关闭磁盘或读卡器上的写保护开关，再重新插入。";
 "banner_ro_system" = "macOS 自带驱动以只读方式挂载了这块磁盘。";
 "banner_unmounted" = "这块磁盘尚未挂载。";
 "busy_body" = "请先关闭正在使用这块磁盘的文件和 App，然后再试。";
@@ -38,8 +49,6 @@
 "guide_title" = "打开文件系统扩展，即可写入 NTFS 磁盘";
 "guide_unknown" = "如果 NTFS 磁盘显示为只读，请在系统设置中打开 NTFSTool 文件系统扩展。";
 "guide_waiting" = "正在等待你打开开关…";
-"hibernated_body" = "Windows 让这块磁盘处于休眠状态（开启了“快速启动”，或电脑是睡眠而不是关机）。此时写入可能丢失数据，所以只以只读方式挂载。\n\n解决方法：把它接回 Windows 电脑，按住 Shift 点“关机”（或关闭“快速启动”），然后再插到 Mac 上。";
-"hibernated_title" = "请在 Windows 中完全关机";
 "info_writable" = "可写";
 "internal_volume" = "内置卷";
 "learn_more" = "了解原因";
@@ -84,7 +93,6 @@
 "state_not_mounted" = "未挂载";
 "state_read_only" = "只读";
 "state_read_write" = "可读写";
-"state_ro_hibernated" = "只读（Windows 未完全关机）";
 "type" = "类型";
 "used" = "已用";
 "version" = "版本";
