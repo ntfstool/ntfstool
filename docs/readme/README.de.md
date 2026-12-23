@@ -44,12 +44,16 @@ Schritt und bemerkt die Änderung selbstständig.
 
 ### Standardmäßig sicher
 
-Wenn Windows in den Ruhezustand versetzt wurde oder der *Schnellstart* aktiviert ist, würde Schreiben die Festplatte beschädigen. NTFSTool bindet ein solches Laufwerk
-**schreibgeschützt** ein und sagt Ihnen genau, wie Sie das beheben, anstatt Ihre Daten zu riskieren.
+Manchmal könnte das Schreiben auf ein Laufwerk die Dateien darauf beschädigen. NTFSTool bindet das Laufwerk dann **schreibgeschützt**
+ein, und die App nennt Ihnen den Grund und die nächsten Schritte:
 
-| Von Windows im Ruhezustand zurückgelassenes Laufwerk | Was die App Ihnen mitteilt |
+- **Nicht richtig geschlossen**: Windows war im Ruhezustand, der *Schnellstart* ist aktiviert oder das Laufwerk wurde ohne Auswerfen getrennt.
+- **Prüfung nötig**: Windows hat das Laufwerk zur Prüfung mit `chkdsk` vorgemerkt.
+- **Schreibgeschützt**: Der Schreibschutzschalter am Laufwerk oder Kartenleser ist eingeschaltet.
+
+| Von Windows nicht richtig geschlossenes Laufwerk | Was die App Ihnen mitteilt |
 | --- | --- |
-| ![Hibernated drive](../screenshots/hibernated-windows.png) | ![Shut Down Windows Completely](../screenshots/dialog-shut-down-windows.png) |
+| ![Laufwerk mit dem Status „Nur lesen (nicht richtig geschlossen)“](../screenshots/hibernated-windows.png) | ![Nicht richtig geschlossen: drei Schritte zur Lösung](../screenshots/dialog-shut-down-windows.png) |
 
 ### Laufwerk erneut anschließen
 
@@ -94,7 +98,7 @@ NTFSTool Pro (Closed Source) bringt zusätzlich einen zweiten Treiber für älte
 
 - NTFS-Volumes lesen **und schreiben**; macOS bindet sie automatisch über das FSKit-Treibermodul ein
 - App in der Sandbox; der Treiber läuft als FSKit-Modul in der Sandbox im Benutzerbereich
-- Zeigt den Zustand jedes NTFS-Volumes an: les- und schreibbar, schreibgeschützt (Windows im Ruhezustand / Schnellstart),
+- Zeigt den Zustand jedes NTFS-Volumes an: les- und schreibbar, schreibgeschützt (nicht richtig geschlossen, Prüfung nötig oder Schreibschutz aktiv),
   schreibgeschützt durch Apples integrierten Treiber, nicht eingebunden
 - Führt Sie dabei, die Dateisystemerweiterung in den Systemeinstellungen zu aktivieren
 - Im Finder öffnen, auswerfen, Laufwerksinformationen

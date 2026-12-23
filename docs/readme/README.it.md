@@ -44,12 +44,16 @@ Generali → Elementi login ed estensioni → Estensioni file system**. L'app lo
 
 ### Sicuro per impostazione predefinita
 
-Se Windows è stato ibernato o l'*avvio rapido* è attivo, scrivere danneggerebbe il disco. NTFSTool monta un disco di questo tipo in **sola
-lettura** e ti spiega esattamente come risolvere, invece di rischiare i tuoi dati.
+A volte scrivere su un'unità potrebbe danneggiare i file che contiene. In questi casi NTFSTool la monta in **sola lettura** e l'app
+ti spiega il motivo e cosa fare:
 
-| Disco lasciato in ibernazione da Windows | Cosa ti dice l'app |
+- **Non chiusa correttamente**: Windows era in ibernazione, l'*avvio rapido* è attivo o l'unità è stata scollegata senza essere espulsa.
+- **Da controllare**: Windows ha contrassegnato l'unità per il controllo con `chkdsk`.
+- **Protetta da scrittura**: l'interruttore di blocco sull'unità o sul lettore di schede è attivo.
+
+| Unità non chiusa correttamente da Windows | Cosa ti dice l'app |
 | --- | --- |
-| ![Disco in ibernazione](../screenshots/hibernated-windows.png) | ![Arresta completamente Windows](../screenshots/dialog-shut-down-windows.png) |
+| ![Unità in sola lettura (non chiusa correttamente)](../screenshots/hibernated-windows.png) | ![Unità non chiusa correttamente: tre passaggi per risolvere](../screenshots/dialog-shut-down-windows.png) |
 
 ### Ricollegare un disco
 
@@ -95,7 +99,7 @@ riparazione dei dischi e altri strumenti.
 
 - Legge **e scrive** volumi NTFS; macOS li monta automaticamente tramite il modulo driver FSKit
 - App in sandbox; il driver gira come modulo FSKit in sandbox nello spazio utente
-- Mostra lo stato di ogni volume NTFS: lettura e scrittura, sola lettura (Windows in ibernazione / avvio rapido), sola lettura tramite il
+- Mostra lo stato di ogni volume NTFS: lettura e scrittura, sola lettura (non chiuso correttamente, da controllare o protetto da scrittura), sola lettura tramite il
   driver integrato di Apple, non montato
 - Ti guida ad attivare l'estensione del file system in Impostazioni di Sistema
 - Apri nel Finder, espelli, informazioni sul disco

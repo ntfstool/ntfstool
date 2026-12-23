@@ -44,12 +44,16 @@ NTFSTool 是一個標準的 FSKit 檔案系統模組。macOS 唯一要求的，�
 
 ### 預設即安全
 
-如果 Windows 處於休眠狀態或開啟了*快速啟動*，寫入會損毀磁碟。NTFSTool 會以
-**唯讀**方式掛載這類磁碟，並明確告訴你如何修復，而不是拿你的資料冒險。
+有時寫入可能會損壞磁碟裡的檔案。這時 NTFSTool 會以**唯讀**方式掛載磁碟，
+App 會說明原因和處理方法：
 
-| 被 Windows 休眠而遺留的磁碟 | App 給你的提示 |
+- **未安全關閉**：Windows 處於休眠狀態、開啟了*快速啟動*，或磁碟未退出就被拔除。
+- **需要檢查**：Windows 標記此磁碟需要用 `chkdsk` 檢查。
+- **防寫保護**：磁碟或讀卡機上的防寫開關已開啟。
+
+| Windows 未安全關閉的磁碟 | App 給你的提示 |
 | --- | --- |
-| ![Hibernated drive](../screenshots/hibernated-windows.png) | ![Shut Down Windows Completely](../screenshots/dialog-shut-down-windows.png) |
+| ![顯示為唯讀（未安全關閉）的磁碟](../screenshots/hibernated-windows.png) | ![磁碟未安全關閉：三個步驟即可解決](../screenshots/dialog-shut-down-windows.png) |
 
 ### 重新插入磁碟
 
@@ -94,7 +98,7 @@ NTFSTool Pro（閉源）另外提供適用於較舊 macOS 版本的第二套驅�
 
 - 讀取**並寫入** NTFS 磁碟區；macOS 會透過 FSKit 驅動模組自動掛載
 - App 運行於沙盒中；驅動以沙盒化 FSKit 模組的形式在使用者空間運行
-- 顯示每個 NTFS 磁碟區的狀態：可讀寫、唯讀（Windows 休眠／快速啟動）、
+- 顯示每個 NTFS 磁碟區的狀態：可讀寫、唯讀（未安全關閉、需要檢查或防寫保護）、
   被 Apple 內建驅動設為唯讀、未掛載
 - 引導你在系統設定中開啟檔案系統延伸功能
 - 在 Finder 中開啟、推出、磁碟資訊

@@ -44,12 +44,16 @@ bước và tự nhận biết khi bạn thay đổi.
 
 ### An toàn theo mặc định
 
-Nếu Windows đã ngủ đông hoặc *Fast Startup* đang bật, việc ghi sẽ làm hỏng đĩa. NTFSTool gắn kết ổ đĩa như vậy ở chế độ
-**chỉ đọc** và chỉ cho bạn chính xác cách khắc phục, thay vì mạo hiểm với dữ liệu của bạn.
+Đôi khi, việc ghi vào ổ đĩa có thể làm hỏng các tệp trên đó. Khi đó, NTFSTool gắn kết ổ đĩa ở chế độ **chỉ đọc**,
+và ứng dụng cho bạn biết lý do cùng cách xử lý:
 
-| Ổ đĩa bị Windows để lại ở trạng thái ngủ đông | Ứng dụng thông báo gì cho bạn |
+- **Chưa đóng an toàn**: Windows đang ngủ đông, *Fast Startup* đang bật hoặc ổ đĩa bị rút mà chưa đẩy ra trước.
+- **Cần kiểm tra**: Windows đánh dấu ổ đĩa cần kiểm tra bằng `chkdsk`.
+- **Chống ghi**: khóa chống ghi trên ổ đĩa hoặc đầu đọc thẻ đang bật.
+
+| Ổ đĩa chưa được Windows đóng an toàn | Ứng dụng thông báo gì cho bạn |
 | --- | --- |
-| ![Ổ đĩa ngủ đông](../screenshots/hibernated-windows.png) | ![Tắt hoàn toàn Windows](../screenshots/dialog-shut-down-windows.png) |
+| ![Ổ đĩa hiển thị là chỉ đọc (chưa đóng an toàn)](../screenshots/hibernated-windows.png) | ![Ổ chưa được đóng an toàn: ba bước để khắc phục](../screenshots/dialog-shut-down-windows.png) |
 
 ### Cắm lại ổ đĩa
 
@@ -94,7 +98,7 @@ NTFSTool Pro (mã nguồn đóng) bổ sung driver thứ hai cho các phiên b�
 
 - Đọc **và ghi** các phân vùng NTFS; macOS tự động gắn kết chúng thông qua mô-đun driver FSKit
 - Ứng dụng chạy trong sandbox; driver chạy như một mô-đun FSKit trong sandbox ở không gian người dùng
-- Hiển thị trạng thái của từng phân vùng NTFS: đọc-ghi, chỉ đọc (Windows ngủ đông / Fast Startup), chỉ đọc do
+- Hiển thị trạng thái của từng phân vùng NTFS: đọc-ghi, chỉ đọc (chưa đóng an toàn, cần kiểm tra hoặc chống ghi), chỉ đọc do
   driver tích hợp sẵn của Apple, chưa gắn kết
 - Hướng dẫn bạn bật tiện ích mở rộng hệ thống tệp trong Cài đặt Hệ thống
 - Mở trong Finder, đẩy ra, thông tin đĩa

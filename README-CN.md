@@ -39,11 +39,15 @@ NTFSTool 是标准的 FSKit 文件系统模块。macOS 只需要你在 **系统�
 
 ### 默认保证数据安全
 
-如果 Windows 处于休眠或开启了「快速启动」，直接写入会损坏磁盘。NTFSTool 会以**只读**方式挂载这类硬盘，并明确告诉你如何处理，而不是冒数据风险。
+有时写入可能损坏盘里的文件。这时 NTFSTool 会以**只读**方式挂载，并说明原因和处理办法：
 
-| Windows 休眠导致只读 | 应用给出的提示 |
+- **未安全关闭**：Windows 处于休眠、开着「快速启动」，或没推出就拔盘。
+- **需要检查**：Windows 标记此盘需要用 `chkdsk` 检查。
+- **写保护**：磁盘或读卡器的写保护开关已打开。
+
+| Windows 未安全关闭的磁盘 | 应用给出的提示 |
 | --- | --- |
-| ![休眠的硬盘](docs/screenshots/hibernated-windows.png) | ![请完全关闭 Windows](docs/screenshots/dialog-shut-down-windows.png) |
+| ![显示为只读（未安全关闭）的磁盘](docs/screenshots/hibernated-windows.png) | ![磁盘未安全关闭：三步解决](docs/screenshots/dialog-shut-down-windows.png) |
 
 ### 重新插拔硬盘
 
@@ -122,7 +126,7 @@ NTFSTool 有三个版本，面向不同的使用场景：
 ## 功能
 
 - 读**写** NTFS 卷，插盘后由 macOS 通过 FSKit 驱动自动挂载
-- 实时显示每个 NTFS 卷的状态：可读写、只读（Windows 休眠 / 快速启动）、被苹果自带驱动只读挂载、未挂载
+- 实时显示每个 NTFS 卷的状态：可读写、只读（未安全关闭、需要检查或写保护）、被苹果自带驱动只读挂载、未挂载
 - 驱动未开启时，图文引导你到「系统设置」打开文件系统扩展
 - 在访达中打开、推出、查看磁盘信息（容量、可用空间、挂载点、是否可写等）
 - 插入 NTFS 磁盘时发送系统通知

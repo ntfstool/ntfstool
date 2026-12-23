@@ -44,12 +44,16 @@ hatua na inatambua mabadiliko yenyewe.
 
 ### Salama kwa chaguo-msingi
 
-Ikiwa Windows ilikuwa imelazwa (hibernated) au *Fast Startup* imewashwa, kuandika kungeharibu diski. NTFSTool huunganisha diski kama hiyo
-kwa **kusoma tu** na hukuambia hasa jinsi ya kulirekebisha, badala ya kuhatarisha data yako.
+Wakati mwingine kuandika kwenye diski kunaweza kuharibu faili zilizomo. Hapo NTFSTool huiunganisha diski kwa **kusoma tu**, na programu
+hukuambia sababu na la kufanya:
 
-| Diski iliyoachwa katika hali ya hibernate na Windows | Programu inachokuambia |
+- **Haikufungwa kwa usalama**: Windows ilikuwa kwenye hali ya hibernate, *Fast Startup* imewashwa, au diski ilichomolewa bila kuondolewa kwa usalama.
+- **Inahitaji ukaguzi**: Windows imeweka alama kuwa diski inahitaji kukaguliwa kwa `chkdsk`.
+- **Imezuiwa kuandikwa**: swichi ya kufuli kwenye diski au kisoma kadi imewashwa.
+
+| Diski ambayo Windows haikuifunga kwa usalama | Programu inachokuambia |
 | --- | --- |
-| ![Diski iliyo katika hibernate](../screenshots/hibernated-windows.png) | ![Zima Windows Kabisa](../screenshots/dialog-shut-down-windows.png) |
+| ![Diski inayoonyeshwa kuwa ya kusoma tu (haikufungwa salama)](../screenshots/hibernated-windows.png) | ![Diski haikufungwa kwa usalama: hatua tatu za kutatua](../screenshots/dialog-shut-down-windows.png) |
 
 ### Kuchomeka diski tena
 
@@ -94,7 +98,7 @@ NTFSTool Pro (chanzo kilichofungwa) inaongeza kiendeshi cha pili kwa matoleo ya 
 
 - Soma **na andika** viasi vya NTFS; macOS huviunganisha kiotomatiki kupitia moduli ya kiendeshi cha FSKit
 - Programu iko ndani ya sandbox; kiendeshi kinaendeshwa kama moduli ya FSKit iliyo ndani ya sandbox katika nafasi ya mtumiaji
-- Inaonyesha hali ya kila kiasi cha NTFS: kusoma na kuandika, kusoma tu (Windows imelazwa / Fast Startup), kusoma tu na
+- Inaonyesha hali ya kila kiasi cha NTFS: kusoma na kuandika, kusoma tu (haikufungwa kwa usalama, inahitaji ukaguzi au imezuiwa kuandikwa), kusoma tu na
   kiendeshi kilichojengewa ndani cha Apple, haijaunganishwa
 - Inakuongoza kuwasha kiendelezi cha mfumo wa faili katika Mipangilio ya Mfumo
 - Fungua katika Finder, toa, taarifa za diski

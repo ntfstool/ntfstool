@@ -44,12 +44,16 @@ step and notices the change by itself.
 
 ### Safe by default
 
-If Windows was hibernated or *Fast Startup* is on, writing would corrupt the disk. NTFSTool mounts such a drive
-**read-only** and tells you exactly how to fix it, instead of risking your data.
+Sometimes writing to a drive could damage the files on it. NTFSTool then mounts the drive **read-only**, and the app
+tells you why and what to do:
 
-| Drive left hibernated by Windows | What the app tells you |
+- **Not safely closed**: Windows was hibernated, *Fast Startup* is on, or the drive was unplugged without ejecting.
+- **Needs checking**: Windows marked the drive for checking with `chkdsk`.
+- **Write-protected**: the lock switch on the drive or card reader is on.
+
+| A drive Windows did not close safely | What the app tells you |
 | --- | --- |
-| ![Hibernated drive](docs/screenshots/hibernated-windows.png) | ![Shut Down Windows Completely](docs/screenshots/dialog-shut-down-windows.png) |
+| ![A drive shown as read-only (not safely closed)](docs/screenshots/hibernated-windows.png) | ![Drive Not Safely Closed: three steps to fix it](docs/screenshots/dialog-shut-down-windows.png) |
 
 ### Plugging a drive in again
 
@@ -94,8 +98,8 @@ NTFSTool Pro (closed source) adds a second driver for older macOS versions, disk
 
 - Read **and write** NTFS volumes; macOS mounts them automatically through the FSKit driver module
 - Sandboxed app; the driver runs as a sandboxed FSKit module in user space
-- Shows each NTFS volume's state: read-write, read-only (Windows hibernated / Fast Startup), read-only by
-  Apple's built-in driver, not mounted
+- Shows each NTFS volume's state: read-write, read-only (not safely closed, needs checking or
+  write-protected), read-only by Apple's built-in driver, not mounted
 - Guides you to turn the file system extension on in System Settings
 - Open in Finder, eject, disk information
 - 20 UI languages

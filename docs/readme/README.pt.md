@@ -44,12 +44,16 @@ Itens de Login e Extensões → Extensões do Sistema de Arquivos**. O app expli
 
 ### Seguro por padrão
 
-Se o Windows foi hibernado ou a *Inicialização Rápida* está ativada, gravar corromperia o disco. O NTFSTool monta esse disco como **somente
-leitura** e diz exatamente como corrigir, em vez de arriscar seus dados.
+Às vezes, gravar em um disco pode danificar os arquivos que estão nele. Nesse caso, o NTFSTool monta o disco como **somente
+leitura**, e o app explica o motivo e o que fazer:
 
-| Disco deixado hibernado pelo Windows | O que o app informa |
+- **Não fechado com segurança**: o Windows estava hibernado, a *Inicialização Rápida* está ativada ou o disco foi desconectado sem ser ejetado.
+- **A verificar**: o Windows marcou o disco para verificação com o `chkdsk`.
+- **Protegido contra gravação**: a trava do disco ou do leitor de cartões está ativada.
+
+| Disco que o Windows não fechou com segurança | O que o app informa |
 | --- | --- |
-| ![Disco hibernado](../screenshots/hibernated-windows.png) | ![Desligue o Windows completamente](../screenshots/dialog-shut-down-windows.png) |
+| ![Disco exibido como “Somente leitura (mal fechada)”](../screenshots/hibernated-windows.png) | ![Unidade não fechada com segurança: três passos para resolver](../screenshots/dialog-shut-down-windows.png) |
 
 ### Conectando o disco novamente
 
@@ -94,7 +98,7 @@ disco e outras ferramentas.
 
 - Lê **e grava** em volumes NTFS; o macOS os monta automaticamente por meio do módulo de driver FSKit
 - App em sandbox; o driver roda como um módulo FSKit em sandbox no espaço do usuário
-- Mostra o estado de cada volume NTFS: leitura e gravação, somente leitura (Windows hibernado / Inicialização Rápida), somente leitura pelo driver
+- Mostra o estado de cada volume NTFS: leitura e gravação, somente leitura (não fechado com segurança, a verificar ou protegido contra gravação), somente leitura pelo driver
   integrado da Apple, não montado
 - Orienta você a ativar a extensão do sistema de arquivos em Ajustes do Sistema
 - Abrir no Finder, ejetar, informações do disco

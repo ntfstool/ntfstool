@@ -44,12 +44,16 @@ changement.
 
 ### Sûr par défaut
 
-Si Windows a été mis en veille prolongée ou si le *démarrage rapide* est activé, l'écriture corromprait le disque. NTFSTool monte un tel disque en
-**lecture seule** et vous indique précisément comment corriger le problème, plutôt que de risquer vos données.
+Dans certains cas, écrire sur un disque pourrait endommager les fichiers qu'il contient. NTFSTool le monte alors en **lecture seule**,
+et l'application vous indique pourquoi et que faire :
 
-| Disque laissé en veille prolongée par Windows | Ce que l'application vous indique |
+- **Mal fermé** : Windows était en veille prolongée, le *démarrage rapide* est activé ou le disque a été débranché sans être éjecté.
+- **À vérifier** : Windows a signalé le disque pour une vérification avec `chkdsk`.
+- **Protégé en écriture** : l'interrupteur de verrouillage du disque ou du lecteur de cartes est activé.
+
+| Disque mal fermé par Windows | Ce que l'application vous indique |
 | --- | --- |
-| ![Disque en veille prolongée](../screenshots/hibernated-windows.png) | ![Arrêter complètement Windows](../screenshots/dialog-shut-down-windows.png) |
+| ![Disque affiché en lecture seule (mal fermé)](../screenshots/hibernated-windows.png) | ![Disque mal fermé : trois étapes pour résoudre le problème](../screenshots/dialog-shut-down-windows.png) |
 
 ### Rebrancher un disque
 
@@ -94,7 +98,7 @@ d'autres outils.
 
 - Lecture **et écriture** des volumes NTFS ; macOS les monte automatiquement grâce au module de pilote FSKit
 - Application sandboxée ; le pilote s'exécute comme un module FSKit sandboxé dans l'espace utilisateur
-- Affiche l'état de chaque volume NTFS : lecture-écriture, lecture seule (Windows en veille prolongée / démarrage rapide), lecture seule via le pilote
+- Affiche l'état de chaque volume NTFS : lecture-écriture, lecture seule (mal fermé, à vérifier ou protégé en écriture), lecture seule via le pilote
   intégré d'Apple, non monté
 - Vous guide pour activer l'extension de système de fichiers dans Réglages Système
 - Ouvrir dans le Finder, éjecter, informations sur le disque

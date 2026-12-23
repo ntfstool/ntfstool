@@ -44,12 +44,16 @@ langkah dan mendeteksi perubahan tersebut secara otomatis.
 
 ### Aman secara default
 
-Jika Windows dalam keadaan hibernasi atau *Fast Startup* aktif, penulisan akan merusak disk. NTFSTool memasang drive seperti itu
-dalam mode **hanya baca** dan memberi tahu Anda dengan tepat cara memperbaikinya, alih-alih mempertaruhkan data Anda.
+Terkadang menulis ke drive bisa merusak file di dalamnya. Dalam kondisi ini, NTFSTool memasang drive dalam mode **hanya baca**,
+dan aplikasi menjelaskan penyebabnya serta apa yang perlu dilakukan:
 
-| Drive yang ditinggal hibernasi oleh Windows | Yang ditampilkan aplikasi |
+- **Tidak ditutup dengan aman**: Windows sedang hibernasi, *Fast Startup* aktif, atau drive dicabut tanpa dikeluarkan dulu.
+- **Perlu diperiksa**: Windows menandai drive untuk diperiksa dengan `chkdsk`.
+- **Dilindungi dari penulisan**: sakelar kunci pada drive atau pembaca kartu aktif.
+
+| Drive yang tidak ditutup dengan aman oleh Windows | Yang ditampilkan aplikasi |
 | --- | --- |
-| ![Drive hibernasi](../screenshots/hibernated-windows.png) | ![Matikan Windows sepenuhnya](../screenshots/dialog-shut-down-windows.png) |
+| ![Drive berstatus hanya baca (tidak ditutup aman)](../screenshots/hibernated-windows.png) | ![Drive Tidak Ditutup dengan Aman: tiga langkah untuk mengatasinya](../screenshots/dialog-shut-down-windows.png) |
 
 ### Mencolokkan drive kembali
 
@@ -94,7 +98,7 @@ NTFSTool Pro (sumber tertutup) menambahkan driver kedua untuk versi macOS yang l
 
 - Membaca **dan menulis** volume NTFS; macOS memasangnya secara otomatis melalui modul driver FSKit
 - Aplikasi disandbox; driver berjalan sebagai modul FSKit yang disandbox di ruang pengguna
-- Menampilkan status tiap volume NTFS: baca-tulis, hanya baca (Windows hibernasi / Fast Startup), hanya baca oleh
+- Menampilkan status tiap volume NTFS: baca-tulis, hanya baca (tidak ditutup dengan aman, perlu diperiksa, atau dilindungi dari penulisan), hanya baca oleh
   driver bawaan Apple, tidak terpasang
 - Memandu Anda mengaktifkan ekstensi sistem berkas di Pengaturan Sistem
 - Buka di Finder, keluarkan, informasi disk

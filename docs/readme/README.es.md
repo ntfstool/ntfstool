@@ -45,12 +45,16 @@ NTFSTool es un módulo de sistema de archivos FSKit corriente. Lo único que pid
 
 ### Seguro por defecto
 
-Si Windows quedó en hibernación o el *inicio rápido* está activado, escribir dañaría el disco. NTFSTool monta una unidad así en **solo lectura** y te
-indica exactamente cómo solucionarlo, en lugar de poner en riesgo tus datos.
+A veces, escribir en una unidad podría dañar los archivos que contiene. En ese caso, NTFSTool la monta en **solo lectura** y la
+aplicación te explica el motivo y qué hacer:
 
-| Unidad que Windows dejó hibernada | Lo que te indica la aplicación |
+- **No se cerró bien**: Windows estaba en hibernación, el *inicio rápido* está activado o la unidad se desconectó sin expulsarla.
+- **Requiere revisión**: Windows marcó la unidad para revisarla con `chkdsk`.
+- **Protegida contra escritura**: el interruptor de bloqueo de la unidad o del lector de tarjetas está activado.
+
+| Unidad que Windows no cerró bien | Lo que te indica la aplicación |
 | --- | --- |
-| ![Unidad hibernada](../screenshots/hibernated-windows.png) | ![Apagar Windows por completo](../screenshots/dialog-shut-down-windows.png) |
+| ![Unidad en solo lectura (no se cerró bien)](../screenshots/hibernated-windows.png) | ![La unidad no se cerró bien: tres pasos para solucionarlo](../screenshots/dialog-shut-down-windows.png) |
 
 ### Volver a conectar una unidad
 
@@ -95,7 +99,7 @@ y otras herramientas.
 
 - Lee **y escribe** en volúmenes NTFS; macOS los monta automáticamente mediante el módulo de controlador FSKit
 - Aplicación en sandbox; el controlador se ejecuta como un módulo FSKit en sandbox en el espacio de usuario
-- Muestra el estado de cada volumen NTFS: lectura y escritura, solo lectura (Windows hibernado / inicio rápido), solo lectura por el controlador
+- Muestra el estado de cada volumen NTFS: lectura y escritura, solo lectura (no se cerró bien, requiere revisión o está protegido contra escritura), solo lectura por el controlador
   integrado de Apple, no montado
 - Te guía para activar la extensión del sistema de archivos en Ajustes del Sistema
 - Abrir en el Finder, expulsar, información del disco

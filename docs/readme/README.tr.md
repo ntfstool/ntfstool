@@ -44,12 +44,16 @@ anlatır ve değişikliği kendiliğinden fark eder.
 
 ### Varsayılan olarak güvenli
 
-Windows hazırda bekletme (hibernate) durumuna geçirdiyse veya *Hızlı Başlatma* (Fast Startup) açıksa, yazmak diski bozar. NTFSTool böyle bir sürücüyü
-**salt okunur** olarak bağlar ve verilerinizi riske atmak yerine sorunu nasıl gidereceğinizi tam olarak söyler.
+Bazen bir sürücüye yazmak, içindeki dosyalara zarar verebilir. Bu durumda NTFSTool sürücüyü **salt okunur** olarak bağlar ve
+uygulama size nedenini ve ne yapmanız gerektiğini söyler:
 
-| Windows'un hazırda beklemede bıraktığı sürücü | Uygulamanın size söyledikleri |
+- **Güvenle kapatılmadı**: Windows hazırda bekletme durumundaydı, *Hızlı Başlatma* (Fast Startup) açık veya sürücü çıkarılmadan söküldü.
+- **Denetim gerekli**: Windows, sürücüyü `chkdsk` ile denetlenmek üzere işaretledi.
+- **Yazmaya karşı korumalı**: Sürücüdeki veya kart okuyucudaki kilit anahtarı kilitli konumda.
+
+| Windows'un güvenle kapatmadığı sürücü | Uygulamanın size söyledikleri |
 | --- | --- |
-| ![Hazırda bekletilmiş sürücü](../screenshots/hibernated-windows.png) | ![Windows'u tamamen kapatın](../screenshots/dialog-shut-down-windows.png) |
+| ![Salt okunur (güvenle kapatılmadı) olarak gösterilen sürücü](../screenshots/hibernated-windows.png) | ![Sürücü güvenle kapatılmadı: çözmek için üç adım](../screenshots/dialog-shut-down-windows.png) |
 
 ### Sürücüyü yeniden takma
 
@@ -93,7 +97,7 @@ NTFSTool Pro (kapalı kaynak), eski macOS sürümleri için ikinci bir sürücü
 
 - NTFS birimlerini okuyun **ve yazın**; macOS bunları FSKit sürücü modülü üzerinden otomatik olarak bağlar
 - Korumalı alandaki uygulama; sürücü, kullanıcı alanında korumalı alandaki bir FSKit modülü olarak çalışır
-- Her NTFS biriminin durumunu gösterir: okuma-yazma, salt okunur (Windows hazırda beklemede / Hızlı Başlatma), Apple'ın yerleşik
+- Her NTFS biriminin durumunu gösterir: okuma-yazma, salt okunur (güvenle kapatılmadı, denetim gerekli veya yazmaya karşı korumalı), Apple'ın yerleşik
   sürücüsü tarafından salt okunur, bağlı değil
 - Dosya sistemi uzantısını Sistem Ayarları'nda açmanız için size yol gösterir
 - Finder'da aç, çıkar, disk bilgisi
