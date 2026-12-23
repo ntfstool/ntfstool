@@ -492,7 +492,7 @@ final class NTFSToolDiskInfoTests: XCTestCase {
         var d = Self.appleRO
         d["DAVolumeKind"] = "ntfstooloss"
         func state(_ preflight: String?) -> NTFSToolVolumeState? {
-            NTFSToolDiskInfo.volume(d, stat: stat("ntfstooloss", ro: true), preflight: { $0 == "disk6s1" ? preflight : "wrong disk" })?.state
+            NTFSToolDiskInfo.volume(d, stat: stat("ntfstooloss", ro: true), lastLoad: { $0 == "disk6s1" ? .init(preflight: preflight, readOnly: true) : nil })?.state
         }
         d["DAMediaWritable"] = true
         XCTAssertEqual(state("volume_dirty"), .readOnly(.needsCheck))
@@ -502,10 +502,30 @@ final class NTFSToolDiskInfoTests: XCTestCase {
         d["DAMediaWritable"] = false
         XCTAssertEqual(state("clean"), .readOnly(.writeProtected))
         XCTAssertEqual(state(nil), .readOnly(.writeProtected), "known without the module's log")
-        // Writable and Apple mounts never look at the log.
-        _ = NTFSToolDiskInfo.volume(d, stat: stat("ntfstooloss", ro: false), preflight: { _ in XCTFail("not needed"); return nil })
-        d["DAVolumeKind"] = "ntfs"
-        _ = NTFSToolDiskInfo.volume(d, stat: stat("ntfs", ro: true), preflight: { _ in XCTFail("not needed"); return nil })
+        // Mounts of other drivers never look at our log: its lines describe other mounts.
+        for name in ["ntfs", "ntfspro", "ntfstool"] {
+            d["DAVolumeKind"] = name
+            _ = NTFSToolDiskInfo.volume(d, stat: stat(name, ro: true), lastLoad: { _ in XCTFail(name); return nil })
+        }
+    }
+
+    /// macOS does not set MNT_RDONLY when the module itself decides to open a
+    /// volume read-only (seen on macOS 15.8 with real mounts of all three cases).
+    func testReadOnlyWithoutTheMountFlag() {
+        var d = Self.appleRO
+        d["DAVolumeKind"] = "ntfstooloss"
+        func volume(_ load: ModuleLog.Load?, media: Bool = true) -> NTFSToolVolume? {
+            d["DAMediaWritable"] = media
+            return NTFSToolDiskInfo.volume(d, stat: stat("ntfstooloss", ro: false), lastLoad: { _ in load })
+        }
+        let dirty = volume(.init(preflight: "volume_dirty", readOnly: true))
+        XCTAssertEqual(dirty?.state, .readOnly(.needsCheck))
+        XCTAssertEqual(dirty?.volume.isWritable, false, "the details table must agree with the state")
+        XCTAssertEqual(volume(.init(preflight: "hibernated_or_fast_startup", readOnly: true))?.state, .readOnly(.notSafelyClosed))
+        XCTAssertEqual(volume(.init(preflight: "clean", readOnly: true), media: false)?.state, .readOnly(.writeProtected))
+        XCTAssertEqual(volume(nil, media: false)?.state, .readOnly(.writeProtected), "known without the module's log")
+        XCTAssertEqual(volume(.init(preflight: "clean", readOnly: false))?.state, .writable)
+        XCTAssertEqual(volume(nil)?.state, .writable, "without a log only the mount flag is known")
     }
 
     func testUnmountedAndFiltering() {

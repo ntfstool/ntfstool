@@ -50,19 +50,21 @@ final class EventLogTests: XCTestCase {
         XCTAssertTrue(log.tail(maxBytes: 1000).contains("1970"))
     }
 
-    func testModuleLogPreflightUsesNewestSuccessfulLoadOfTheDisk() {
+    func testModuleLogUsesNewestSuccessfulLoadOfTheDisk() {
         let log = EventLog(url: dir.appendingPathComponent("m.log"))
-        XCTAssertNil(ModuleLog.preflight(bsd: "disk4s1", in: log.tail(maxBytes: .max)), "no log yet")
-        log.event("load", ["ok": true, "bsd": "disk4s1", "preflight": "volume_dirty"])
+        XCTAssertNil(ModuleLog.lastLoad(bsd: "disk4s1", in: log.tail(maxBytes: .max)), "no log yet")
+        log.event("load", ["ok": true, "bsd": "disk4s1", "preflight": "volume_dirty", "ro": true])
         log.event("load", ["ok": true, "bsd": "disk4s10", "preflight": "clean"])
         log.event("load", ["ok": false, "bsd": "disk4s1", "errno": 5])
         log.event("probe", ["result": "usable", "bsd": "disk4s1"])
-        XCTAssertEqual(ModuleLog.preflight(bsd: "disk4s1", in: log.tail(maxBytes: .max)), "volume_dirty")
+        XCTAssertEqual(ModuleLog.lastLoad(bsd: "disk4s1", in: log.tail(maxBytes: .max))?.preflight, "volume_dirty")
+        XCTAssertEqual(ModuleLog.lastLoad(bsd: "disk4s1", in: log.tail(maxBytes: .max))?.readOnly, true)
+        XCTAssertEqual(ModuleLog.lastLoad(bsd: "disk4s10", in: log.tail(maxBytes: .max))?.readOnly, false)
         log.event("load", ["ok": true, "bsd": "disk4s1", "preflight": "logfile_unclean"])
-        XCTAssertEqual(ModuleLog.preflight(bsd: "disk4s1", in: log.tail(maxBytes: .max) + "{broken \"load\"\n"), "logfile_unclean")
-        XCTAssertNil(ModuleLog.preflight(bsd: "disk5s1", in: log.tail(maxBytes: .max)))
+        XCTAssertEqual(ModuleLog.lastLoad(bsd: "disk4s1", in: log.tail(maxBytes: .max) + "{broken \"load\"\n")?.preflight, "logfile_unclean")
+        XCTAssertNil(ModuleLog.lastLoad(bsd: "disk5s1", in: log.tail(maxBytes: .max)))
         log.event("load", ["ok": true, "bsd": "disk4s1"])
-        XCTAssertNil(ModuleLog.preflight(bsd: "disk4s1", in: log.tail(maxBytes: .max)), "an older line may describe another drive")
+        XCTAssertNil(ModuleLog.lastLoad(bsd: "disk4s1", in: log.tail(maxBytes: .max))?.preflight, "an older line may describe another drive")
     }
 
     func testErrorTallyCountsAndKeepsFirstDetails() {

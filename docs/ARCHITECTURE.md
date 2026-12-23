@@ -107,7 +107,9 @@ All side effects go through protocols (`NTFSToolDiskSystem`, `NTFSToolDriverStat
 
 ### Volume state
 
-`NTFSToolStateClassifier` decides a volume's state from the mount table entry alone:
+`NTFSToolStateClassifier` decides a volume's state from the mount table entry. macOS does not
+flag a mount as read-only when the module itself opened the volume read-only (writes simply fail with `EROFS`), so for
+our own mounts the app also checks whether the media is writable and what the module's log says about the mount:
 
 | Mounted by | Writable? | State |
 | --- | --- | --- |

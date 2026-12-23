@@ -36,9 +36,9 @@ public enum NTFSToolDiskInfo {
     ///
     /// - Parameter stat: looks up live mount facts for a mount point (injected
     ///   so tests can fake it; the app passes `liveStat`).
-    /// - Parameter preflight: looks up the module's safety check result for a BSD
-    ///   name; only called for volumes our module mounted read-only.
-    public static func volume(_ d: [String: Any], stat: (String) -> NTFSToolMountStat?, preflight: (String) -> String? = { _ in nil }) -> NTFSToolVolume? {
+    /// - Parameter lastLoad: looks up what this build's module recorded when it
+    ///   mounted a BSD name; only called for volumes that module mounted.
+    public static func volume(_ d: [String: Any], stat: (String) -> NTFSToolMountStat?, lastLoad: (String) -> ModuleLog.Load? = { _ in nil }) -> NTFSToolVolume? {
         // Only "leaf" media (partitions or unpartitioned disks) carry a file system.
         guard let bsd = d[kDADiskDescriptionMediaBSDNameKey as String] as? String, !bsd.isEmpty,
               (d[kDADiskDescriptionMediaLeafKey as String] as? Bool) == true else { return nil }
@@ -65,15 +65,21 @@ public enum NTFSToolDiskInfo {
         } ?? ""
         let name = (d[kDADiskDescriptionVolumeNameKey as String] as? String).flatMap { $0.isEmpty ? nil : $0 }
             ?? d[kDADiskDescriptionMediaNameKey as String] as? String ?? ""
+        let ours = NTFSToolDriverNames.fskitNTFSNames.contains(fsType) ? fsType : nil
+        let mediaWritable = (d[kDADiskDescriptionMediaWritableKey as String] as? Bool) ?? true
+        // When our module opens a volume read-only, macOS does not set MNT_RDONLY
+        // on the mount (writes just fail with EROFS), so statfs alone would report
+        // it as writable. The media flag and the module's log tell the truth.
+        let load = ours == NTFSToolDriverNames.openSource && !path.isEmpty ? lastLoad(bsd) : nil
+        let readOnly = st?.readOnly ?? true || (ours != nil && (!mediaWritable || load?.readOnly == true))
         let v = DiskVolume(id: bsd, name: name, fileSystemName: "NTFS", fileSystemType: fsType.isEmpty ? "ntfs" : fsType, content: content,
                            mountPoint: path, totalSize: (d[kDADiskDescriptionMediaSizeKey as String] as? NSNumber)?.int64Value ?? st?.total ?? 0,
-                           freeSpace: st?.free ?? 0, isWritable: st.map { !$0.readOnly } ?? false, isNTFS: true,
+                           freeSpace: st?.free ?? 0, isWritable: !readOnly, isNTFS: true,
                            isInternal: (d[kDADiskDescriptionDeviceInternalKey as String] as? Bool) ?? false, busProtocol: proto,
                            mediaName: d[kDADiskDescriptionDeviceModelKey as String] as? String ?? "", volumeUUID: uuid,
                            removable: (d[kDADiskDescriptionMediaRemovableKey as String] as? Bool) ?? false)
-        let ours = NTFSToolDriverNames.fskitNTFSNames.contains(fsType) ? fsType : nil
         return NTFSToolVolume(volume: v, state: NTFSToolStateClassifier.state(of: v, fskitType: ours, reason: NTFSToolReadOnlyReason(
-            mediaWritable: (d[kDADiskDescriptionMediaWritableKey as String] as? Bool) ?? true, preflight: preflight(bsd))))
+            mediaWritable: mediaWritable, preflight: load?.preflight)))
     }
 
     /// Real `statfs` of a mount point, limited to 2 seconds: the mount point of
@@ -152,7 +158,7 @@ public final class DAInventory {
         lock.unlock()
         return list.compactMap { DADiskCopyDescription($0) as? [String: Any] }
             .compactMap { NTFSToolDiskInfo.volume($0, stat: NTFSToolDiskInfo.liveStat,
-                                                      preflight: { bsd in self.moduleLog.flatMap { ModuleLog.preflight(bsd: bsd, in: $0.tail(maxBytes: .max)) } }) }
+                                                      lastLoad: { bsd in self.moduleLog.flatMap { ModuleLog.lastLoad(bsd: bsd, in: $0.tail(maxBytes: .max)) } }) }
             .sorted { $0.volume.displayName.localizedStandardCompare($1.volume.displayName) == .orderedAscending }
     }
 }
