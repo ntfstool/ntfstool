@@ -74,10 +74,29 @@ typedef struct ntfstool_statfs {
 /** Check the boot sector for NTFS. On success *serial (optional) receives the volume serial number. */
 int ntfstool_probe(const ntfstool_io *io, uint64_t *serial);
 
+/** Result codes reported by ntfstool_preflight(). */
+enum {
+    NTB_PREFLIGHT_OK = 0,              /**< Volume is clean and eligible for writable mount */
+    NTB_PREFLIGHT_DIRTY = 1,           /**< $Volume has VOLUME_IS_DIRTY or CHKDSK underway */
+    NTB_PREFLIGHT_HIBERNATED = 2,      /**< Windows hibernation or Fast Startup state detected */
+    NTB_PREFLIGHT_LOGFILE_UNCLEAN = 3  /**< $LogFile is unclean, unreadable, or requires replay */
+};
+
 /**
- * Mount a volume. readonly=1 mounts read-only. Returns NULL and sets *err on
- * failure: EINVAL = not NTFS, EPERM = Windows hibernation / Fast Startup (the
- * volume can still be mounted read-only), EIO etc. for other problems.
+ * Inspect an NTFS volume strictly read-only (NTFS_MNT_RDONLY | NTFS_MNT_FORENSIC,
+ * with all write callbacks blocked) before attempting a writable mount.
+ * Returns 0 if clean (*reason = NTB_PREFLIGHT_OK), EPERM if unsafe to mount
+ * writable (*reason set to NTB_PREFLIGHT_*), or EINVAL/EIO on non-NTFS / I/O error.
+ */
+int ntfstool_preflight(const ntfstool_io *io, int *reason);
+
+/**
+ * Mount a volume. readonly=1 mounts read-only (forensic, never modifies disk).
+ * When readonly=0, runs ntfstool_preflight() first and mounts without
+ * NTFS_MNT_RECOVER so dirty volumes or unclean $LogFile journals are never
+ * silently reset. Returns NULL and sets *err on failure: EINVAL = not NTFS,
+ * EPERM = dirty / hibernated / Fast Startup / unclean $LogFile (the volume can
+ * still be mounted read-only), EIO etc. for other problems.
  * io is copied; the callbacks' ctx must stay valid until ntfstool_umount().
  */
 ntfstool_vol *ntfstool_mount(const ntfstool_io *io, int readonly, int *err);

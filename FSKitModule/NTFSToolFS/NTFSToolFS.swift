@@ -191,23 +191,33 @@ final class NTFSToolFileSystem: FSUnaryFileSystem, FSUnaryFileSystemOperations {
         deviceErrorEvents = 0
         do {
             let dev = ResourceDevice(block)
-            // A volume left hibernated by Windows (or Fast Startup) must not be
-            // written; fall back to read-only so the user can still read it.
-            let opened = try NTFSToolFSKit.openWithReadOnlyFallback(readOnly: opts.readOnly || !block.isWritable) { ro in
+            // Run read-only safety preflight first when a writable mount is requested
+            // so dirty volumes, unclean $LogFile journals, or hibernated/Fast Startup
+            // volumes fall back to read-only with an explicit diagnostic reason.
+            var preflightReason = "clean"
+            var forceReadOnly = opts.readOnly || !block.isWritable
+            if !forceReadOnly {
+                let status = try NTFSVolume.preflight(dev)
+                preflightReason = status.reasonCode
+                if status != .clean { forceReadOnly = true }
+            }
+            let opened = try NTFSToolFSKit.openWithReadOnlyFallback(readOnly: forceReadOnly) { ro in
                 try NTFSVolume(device: dev, readOnly: ro)
             }
             let ntfs = opened.value
+            let fellBack = opened.fellBack || (preflightReason != "clean")
             ntfs.windowsNames = opts.windowsNames // usually empty here; `mount -o` options arrive in activate
             // Decided here, before FSKit asks for the volume capabilities (caseFormat), and fixed for the mount.
             let settings = sharedSettings()
             ntfs.caseInsensitive = settings.caseInsensitive
-            if opened.fellBack { log.info("load: volume is hibernated or write-protected, mounted read-only") }
+            if fellBack { log.info("load: volume safety gate (\(preflightReason, privacy: .public)), mounted read-only") }
             let v = NTFSToolVolume(ntfs)
             volume = v
             containerStatus = .ready
-            log.info("load: mounted readOnly=\(ntfs.readOnly, privacy: .public) options=\(options.taskOptions.joined(separator: " "), privacy: .public)")
+            log.info("load: mounted readOnly=\(ntfs.readOnly, privacy: .public) preflight=\(preflightReason, privacy: .public) options=\(options.taskOptions.joined(separator: " "), privacy: .public)")
             events.event("load", ["ok": true, "bsd": block.bsdName, "ro_req": opts.readOnly, "media_writable": block.isWritable,
-                                  "fell_back": opened.fellBack, "ro": ntfs.readOnly, "nocase": ntfs.caseInsensitive, "ms": Int(Date().timeIntervalSince(started) * 1000),
+                                  "preflight": preflightReason, "fell_back": fellBack, "ro": ntfs.readOnly, "nocase": ntfs.caseInsensitive,
+                                  "ms": Int(Date().timeIntervalSince(started) * 1000),
                                   "options": options.taskOptions.joined(separator: " ")])
             replyHandler(v, nil)
         } catch {

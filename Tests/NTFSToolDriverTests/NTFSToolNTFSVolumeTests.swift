@@ -116,7 +116,70 @@ final class NTFSVolumeTests: XCTestCase {
         FileManager.default.createFile(atPath: other.path, contents: Data(count: 4 << 20))
         let d = try FileBlockDevice(path: other.path)
         XCTAssertNil(NTFSVolume.probe(d))
+        posix(EINVAL) { _ = try NTFSVolume.preflight(d) }
         posix(EINVAL) { _ = try NTFSVolume(device: d) }
+    }
+
+    func testPreflightPassesOnCleanImage() throws {
+        try vol.unmount()
+        dev = try FileBlockDevice(path: image.path)
+        XCTAssertEqual(try NTFSVolume.preflight(dev), .clean)
+        vol = try NTFSVolume(device: dev)
+        XCTAssertFalse(vol.readOnly)
+    }
+
+    func testDirtyVolumeIsRefusedWritableAndNeverModified() throws {
+        try vol.unmount()
+        // Mark $Volume (MFT record 3) VOLUME_IS_DIRTY bit (0x0001) in $VOLUME_INFORMATION (0x70).
+        var raw = try Data(contentsOf: image)
+        let bytesPerSector = Int(UInt16(raw[11]) | (UInt16(raw[12]) << 8))
+        let sectorsPerCluster = Int(raw[13])
+        let clusterSize = bytesPerSector * sectorsPerCluster
+        let mftCluster = raw.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 0x30, as: UInt64.self) }
+        let mftMirrCluster = raw.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 0x38, as: UInt64.self) }
+        let recordSizeRaw = Int8(bitPattern: raw[0x40])
+        let mftRecordSize = recordSizeRaw < 0 ? (1 << Int(-recordSizeRaw)) : (Int(recordSizeRaw) * clusterSize)
+        let volRecordOff = Int(mftCluster) * clusterSize + 3 * mftRecordSize
+        let mirrRecordOff = Int(mftMirrCluster) * clusterSize + 3 * mftRecordSize
+        XCTAssertEqual(String(bytes: raw[volRecordOff..<(volRecordOff + 4)], encoding: .ascii), "FILE")
+
+        let firstAttrOff = Int(UInt16(raw[volRecordOff + 20]) | (UInt16(raw[volRecordOff + 21]) << 8))
+        var off = volRecordOff + firstAttrOff
+        var patched = false
+        while off + 24 <= volRecordOff + mftRecordSize {
+            let attrType = raw.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: off, as: UInt32.self) }
+            if attrType == 0xFFFF_FFFF { break }
+            let attrLen = Int(raw.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: off + 4, as: UInt32.self) })
+            if attrLen <= 0 { break }
+            if attrType == 0x70 { // $VOLUME_INFORMATION (resident)
+                let valOff = Int(UInt16(raw[off + 20]) | (UInt16(raw[off + 21]) << 8))
+                let relFlagsOff = (off - volRecordOff) + valOff + 10 // 8-byte reserved + major + minor
+                raw[volRecordOff + relFlagsOff] |= 0x01 // VOLUME_IS_DIRTY in $MFT
+                raw[mirrRecordOff + relFlagsOff] |= 0x01 // keep $MFTMirr record 3 in sync
+                patched = true
+                break
+            }
+            off += attrLen
+        }
+        XCTAssertTrue(patched, "failed to locate $VOLUME_INFORMATION in MFT record 3")
+        try raw.write(to: image)
+        let beforeData = try Data(contentsOf: image)
+
+        let roDev = try FileBlockDevice(path: image.path, readOnly: false)
+        XCTAssertEqual(try NTFSVolume.preflight(roDev), .volumeDirty)
+        posix(EPERM) { _ = try NTFSVolume(device: roDev, readOnly: false) }
+
+        let fallback = try NTFSToolFSKit.openWithReadOnlyFallback(readOnly: false) { ro in
+            try NTFSVolume(device: roDev, readOnly: ro)
+        }
+        XCTAssertTrue(fallback.fellBack)
+        XCTAssertTrue(fallback.value.readOnly)
+        try fallback.value.unmount()
+
+        let afterData = try Data(contentsOf: image)
+        XCTAssertEqual(beforeData, afterData, "dirty volume must remain byte-for-byte unchanged")
+        // Skip tearDown ntfsfix check on this intentionally dirty image.
+        try? FileManager.default.removeItem(at: image)
     }
 
     // MARK: - Read / write

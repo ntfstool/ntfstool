@@ -193,6 +193,39 @@ public final class NTFSVolume {
     /// NTFS volume serial number (stable per formatted volume).
     public let serial: UInt64
 
+    /// Read-only safety preflight outcome for an NTFS volume.
+    public enum PreflightStatus: Int32, Equatable {
+        case clean = 0
+        case volumeDirty = 1
+        case hibernatedOrFastStartup = 2
+        case logfileUnclean = 3
+
+        public var reasonCode: String {
+            switch self {
+            case .clean: return "clean"
+            case .volumeDirty: return "volume_dirty"
+            case .hibernatedOrFastStartup: return "hibernated_or_fast_startup"
+            case .logfileUnclean: return "logfile_unclean"
+            }
+        }
+    }
+
+    /// Inspect the volume strictly read-only before attempting a writable mount.
+    /// Returns `.clean` if eligible for read-write, or a non-clean status when
+    /// writes must be refused (dirty flag, Windows hibernation/Fast Startup, or
+    /// unclean `$LogFile`). Throws `NTFSError` for non-NTFS or I/O failures.
+    public static func preflight(_ device: BlockDevice) throws -> PreflightStatus {
+        let box = DeviceBox(device)
+        var io = makeIO(box)
+        var reason: Int32 = 0
+        let rc = withExtendedLifetime(box) { ntfstool_preflight(&io, &reason) }
+        if rc == 0 { return .clean }
+        if rc == EPERM, let status = PreflightStatus(rawValue: reason), status != .clean {
+            return status
+        }
+        throw NTFSError(rc)
+    }
+
     /// Returns the volume serial number if `device` contains NTFS, else nil.
     public static func probe(_ device: BlockDevice) -> UInt64? {
         let box = DeviceBox(device)
