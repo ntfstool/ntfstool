@@ -69,6 +69,7 @@
 #include "ntfs_unicode_trans.h"
 #include "ntfs_time_utils.h"
 #include "ntfs_reparse_tag.h"
+#include "ntfs_journal_log.h"
 #include "ntfs_logger.h"
 #include "ntfs_util_misc.h"
 #include "ntfs_cache_engine.h"
@@ -402,10 +403,97 @@ int ntfstool_probe(const ntfstool_io *io, uint64_t *serial)
     return 0;
 }
 
+int ntfstool_preflight(const ntfstool_io *io, int *reason)
+{
+    int is_ntfs = 0;
+    if (reason) *reason = NTB_PREFLIGHT_OK;
+    (void)read_serial(io, &is_ntfs);
+    if (!is_ntfs) return EINVAL;
+
+    devpriv *p = calloc(1, sizeof(*p));
+    if (!p) return ENOMEM;
+    p->io = *io;
+    p->readonly = 1; /* Hard-block any device write during preflight. */
+
+    ntfsdrv_log_set_handler(ntfsdrv_log_handler_null);
+    struct ntfsdrv_device *dev = ntfsdrv_device_alloc("ntfstool-preflight", 0, &ntfstool_dev_ops, p);
+    if (!dev) {
+        int e = err_or(ENOMEM);
+        free(p);
+        return e;
+    }
+
+    errno = 0;
+    ntfsdrv_volume *vol = ntfsdrv_device_mount(dev, NTFS_MNT_RDONLY | NTFS_MNT_FORENSIC);
+    if (!vol) {
+        int e = err_or(EIO);
+        ntfsdrv_device_free(dev);
+        free(p);
+        return e;
+    }
+
+    int rc = 0;
+    int why = NTB_PREFLIGHT_OK;
+
+    /* 1. Refuse writable mount if $Volume is marked dirty or CHKDSK is underway. */
+    if (vol->flags & (VOLUME_IS_DIRTY | VOLUME_CHKDSK_UNDERWAY)) {
+        why = NTB_PREFLIGHT_DIRTY;
+        rc = EPERM;
+    }
+
+    /* 2. Refuse writable mount if Windows hibernation / Fast Startup is active. */
+    if (!rc) {
+        errno = 0;
+        if (ntfsdrv_volume_check_hiberfile(vol, 0) < 0) {
+            why = NTB_PREFLIGHT_HIBERNATED;
+            rc = EPERM;
+        }
+    }
+
+    /* 3. Refuse writable mount if $LogFile is unreadable, corrupt, or unclean. */
+    if (!rc) {
+        ntfsdrv_inode *log_ni = ntfsdrv_inode_open(vol, FILE_LogFile);
+        if (!log_ni) {
+            why = NTB_PREFLIGHT_LOGFILE_UNCLEAN;
+            rc = EPERM;
+        } else {
+            ntfsdrv_attr *log_na = ntfsdrv_attr_open(log_ni, AT_DATA, AT_UNNAMED, 0);
+            if (!log_na) {
+                why = NTB_PREFLIGHT_LOGFILE_UNCLEAN;
+                rc = EPERM;
+            } else {
+                RESTART_PAGE_HEADER *rp = NULL;
+                BOOL valid = ntfsdrv_check_logfile(log_na, &rp);
+                BOOL clean = valid && ntfsdrv_is_logfile_clean(log_na, rp);
+                free(rp);
+                ntfsdrv_attr_close(log_na);
+                if (!clean) {
+                    why = NTB_PREFLIGHT_LOGFILE_UNCLEAN;
+                    rc = EPERM;
+                }
+            }
+            ntfsdrv_inode_close(log_ni);
+        }
+    }
+
+    ntfsdrv_umount(vol, FALSE);
+    free(p);
+    if (reason) *reason = why;
+    return rc;
+}
+
 ntfstool_vol *ntfstool_mount(const ntfstool_io *io, int readonly, int *err)
 {
     int is_ntfs;
     *err = 0;
+    if (!readonly) {
+        int preflight_reason = NTB_PREFLIGHT_OK;
+        int pr = ntfstool_preflight(io, &preflight_reason);
+        if (pr) {
+            *err = pr;
+            return NULL;
+        }
+    }
     ntfstool_vol *v = calloc(1, sizeof(*v));
     devpriv *p = calloc(1, sizeof(*p));
     if (!v || !p) { free(v); free(p); *err = ENOMEM; return NULL; }
@@ -419,9 +507,11 @@ ntfstool_vol *ntfstool_mount(const ntfstool_io *io, int readonly, int *err)
     struct ntfsdrv_device *dev = ntfsdrv_device_alloc("ntfstool", 0, &ntfstool_dev_ops, p);
     if (!dev) { *err = err_or(ENOMEM); free(v); free(p); return NULL; }
     errno = 0;
-    /* NTFS_MNT_RECOVER lets libntfstool-driver replay/reset an unclean $LogFile as expected.
-     * A hibernated or Fast Startup volume fails here with EPERM; the caller may retry read-only. */
-    v->vol = ntfsdrv_device_mount(dev, readonly ? NTFS_MNT_RDONLY : NTFS_MNT_RECOVER);
+    /* Never pass NTFS_MNT_RECOVER: dirty volumes and unclean $LogFile journals
+     * are rejected by ntfstool_preflight() with EPERM so the caller falls back
+     * to a forensic read-only mount without altering on-disk metadata. */
+    ntfsdrv_mount_flags flags = readonly ? (NTFS_MNT_RDONLY | NTFS_MNT_FORENSIC) : NTFS_MNT_NONE;
+    v->vol = ntfsdrv_device_mount(dev, flags);
     if (!v->vol) {
         *err = err_or(EIO);
         ntfsdrv_device_free(dev);
