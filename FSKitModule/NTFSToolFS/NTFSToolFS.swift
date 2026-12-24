@@ -134,8 +134,10 @@ final class ResourceDevice: BlockDevice {
         }
     }
 
-    /// Writes above are passed to the device immediately and nothing is buffered
-    /// in this module, so there is nothing extra to flush here.
+    /// Writes above use `FSBlockDeviceResource` direct I/O (`write(from:startingAt:length:)`).
+    /// Per Apple's `FSBlockDeviceResource` contract, direct I/O writes bypass the metadata
+    /// cache and must not be mixed with `metadataFlush()`, so there is no extra FSKit
+    /// metadata cache to flush here.
     func sync() -> Int32 { 0 }
 }
 
@@ -393,7 +395,12 @@ final class NTFSToolVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseOpe
     func mount(options: FSTaskOptions, replyHandler: @escaping (Error?) -> Void) { replyHandler(nil) }
 
     func unmount(replyHandler: @escaping () -> Void) {
-        try? ntfs.sync()
+        do {
+            try ntfs.sync()
+        } catch {
+            log.error("unmount sync failed: \(error.localizedDescription, privacy: .public)")
+            events.event("unmount_sync_failed", ["error": error.localizedDescription])
+        }
         replyHandler()
     }
 
@@ -638,9 +645,18 @@ final class NTFSToolVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseOpe
     }
 
     /// `modes` is the set of modes still held after this close; empty = last close.
-    /// On last close write the file's metadata back and flush the device.
+    /// On last close write the file's metadata back and flush the device, propagating
+    /// any flush failure back to FSKit so the caller observes write-back errors.
     func closeItem(_ item: FSItem, modes: FSVolume.OpenModes, replyHandler: @escaping (Error?) -> Void) {
-        if !isNull(item), modes.isEmpty, !ntfs.readOnly { try? ntfs.flush(n(item).ino) }
+        if !isNull(item), modes.isEmpty, !ntfs.readOnly {
+            do {
+                try ntfs.flush(n(item).ino)
+            } catch {
+                log.error("closeItem flush failed ino=\(self.n(item).ino): \(error.localizedDescription, privacy: .public)")
+                replyHandler(posixError(error))
+                return
+            }
+        }
         replyHandler(nil)
     }
 
