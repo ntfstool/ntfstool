@@ -20,7 +20,7 @@
 // Environment variables (all optional):
 //
 //   NTFSTOOL_DEMO=1            use in-memory demo disks instead of real ones
-//   NTFSTOOL_DEMO_SCENE=name   demo scene: guide | readonly | empty (default: three drives)
+//   NTFSTOOL_DEMO_SCENE=name   demo scene: guide | macos15 | readonly | needs-check | write-protected | empty (default: three drives)
 //   NTFSTOOL_DEMO_SELECT=id    select a demo volume, e.g. disk6s1
 //   NTFSTOOL_DEMO_LANG=lproj   force a UI language, e.g. ja, zh-Hans, ar
 //   NTFSTOOL_SNAPSHOT=path     render the main window to a PNG and quit
@@ -48,6 +48,8 @@ public enum NTFSToolDemo {
     /// Builds the disk system and extension status for a scene.
     /// - `nil` / unknown name: three drives (two writable, one unmounted), extension on.
     /// - `"guide"`: extension off, one drive mounted read-only by Apple's driver.
+    /// - `"macos15"`: macOS 15, one drive mounted read-only by Apple's driver, one unmounted.
+    /// - `"macos15-empty"`: macOS 15, no drives.
     /// - `"readonly"`, `"needs-check"`, `"write-protected"`: adds a read-only drive, one scene per `NTFSToolReadOnlyReason`.
     /// - `"empty"`: no drives.
     public static func scene(_ name: String?) -> (DemoDiskSystem, DemoDriverStatus) {
@@ -61,6 +63,16 @@ public enum NTFSToolDemo {
             sys.disks[0].volume.isWritable = false
             sys.disks[0].volume.fileSystemType = "ntfs"
             sys.disks.removeLast()
+        case "macos15":
+            drv.current = .unsupportedOS
+            sys.driverEnabled = false
+            sys.disks.remove(at: 1)
+            sys.disks[0].state = .readOnlySystem
+            sys.disks[0].volume.isWritable = false
+            sys.disks[0].volume.fileSystemType = "ntfs"
+        case "macos15-empty":
+            drv.current = .unsupportedOS
+            sys.disks = []
         case "readonly", "needs-check", "write-protected":
             let reason: NTFSToolReadOnlyReason = name == "readonly" ? .notSafelyClosed : (name == "needs-check" ? .needsCheck : .writeProtected)
             sys.disks.insert(DemoDiskSystem.Disk(volume: DemoDiskSystem.vol("disk7s1", "WIN-GAMES", size: 1_000_204_886_016, used: 640_000_000_000,

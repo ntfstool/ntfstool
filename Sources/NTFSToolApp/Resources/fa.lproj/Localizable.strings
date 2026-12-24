@@ -17,6 +17,7 @@
 "ro_protected_title" = "دیسک در برابر نوشتن محافظت شده است";
 "ro_protected_body" = "کلید قفل روی دیسک یا کارت‌خوان را خاموش کنید و دوباره وصل کنید.";
 "banner_ro_system" = "macOS این دیسک را با درایور داخلی فقط‌خواندنی سوار کرده است.";
+"banner_ro_os" = "در macOS 15 دیسک‌های NTFS فقط‌خواندنی هستند. برای نوشتن، macOS 26 لازم است.";
 "banner_unmounted" = "این دیسک سوار نشده است.";
 "busy_body" = "فایل‌ها و برنامه‌هایی را که از این دیسک استفاده می‌کنند ببندید و دوباره امتحان کنید.";
 "busy_ejecting" = "در حال بیرون‌دادن…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "نمایش در Finder";
 "sidebar_none" = "دیسک NTFS وصل نیست";
 "sidebar_title" = "دیسک‌های NTFS";
+"software_update" = "به‌روزرسانی نرم‌افزار";
 "state_not_mounted" = "بدون مونت شدن";
 "state_read_only" = "فقط خواندنی";
 "state_read_write" = "خواندن و نوشتن";

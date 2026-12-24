@@ -17,6 +17,7 @@
 "ro_protected_title" = "Drive Dilindungi dari Penulisan";
 "ro_protected_body" = "Matikan sakelar kunci pada drive atau pembaca kartu, lalu sambungkan lagi.";
 "banner_ro_system" = "macOS memasang drive ini dengan driver bawaan hanya-baca.";
+"banner_ro_os" = "macOS 15 hanya bisa membaca drive NTFS. Untuk menulis, diperlukan macOS 26.";
 "banner_unmounted" = "Drive ini belum dipasang.";
 "busy_body" = "Tutup file dan aplikasi yang menggunakan drive ini, lalu coba lagi.";
 "busy_ejecting" = "Mengeluarkan…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "Tampilkan di Finder";
 "sidebar_none" = "Tidak ada drive NTFS tersambung";
 "sidebar_title" = "Drive NTFS";
+"software_update" = "Pembaruan Perangkat Lunak";
 "state_not_mounted" = "Tidak Dipasang";
 "state_read_only" = "Hanya Baca";
 "state_read_write" = "Baca & Tulis";

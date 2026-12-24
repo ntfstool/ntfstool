@@ -17,6 +17,7 @@
 "ro_protected_title" = "ড্রাইভ রাইট-প্রোটেক্টেড";
 "ro_protected_body" = "ড্রাইভ বা কার্ড রিডারের লক সুইচ বন্ধ করে আবার লাগান।";
 "banner_ro_system" = "macOS এই ড্রাইভটি নিজস্ব শুধু-পড়া ড্রাইভার দিয়ে মাউন্ট করেছে।";
+"banner_ro_os" = "macOS 15-এ NTFS ড্রাইভ শুধু পড়া যায়। লিখতে macOS 26 দরকার।";
 "banner_unmounted" = "এই ড্রাইভটি মাউন্ট করা নেই।";
 "busy_body" = "এই ড্রাইভ ব্যবহার করছে এমন ফাইল ও অ্যাপ বন্ধ করে আবার চেষ্টা করুন।";
 "busy_ejecting" = "বের করা হচ্ছে…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "Finder-এ দেখান";
 "sidebar_none" = "কোনো NTFS ড্রাইভ যুক্ত নেই";
 "sidebar_title" = "NTFS ড্রাইভ";
+"software_update" = "সফটওয়্যার আপডেট";
 "state_not_mounted" = "মাউন্ট না";
 "state_read_only" = "শুধুমাত্র পড়া যাবে";
 "state_read_write" = "পড়া ও লেখা";

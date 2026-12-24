@@ -17,6 +17,7 @@
 "ro_protected_title" = "쓰기 금지된 드라이브";
 "ro_protected_body" = "드라이브나 카드 리더기의 잠금 스위치를 해제한 후 다시 연결하세요.";
 "banner_ro_system" = "이 드라이브는 macOS 기본 읽기 전용 드라이버로 마운트되었습니다.";
+"banner_ro_os" = "macOS 15에서는 NTFS 드라이브를 읽기만 할 수 있습니다. 쓰려면 macOS 26이 필요합니다.";
 "banner_unmounted" = "이 드라이브는 마운트되지 않았습니다.";
 "busy_body" = "이 드라이브를 사용 중인 파일과 앱을 닫은 후 다시 시도하세요.";
 "busy_ejecting" = "추출 중…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "Finder에서 보기";
 "sidebar_none" = "연결된 NTFS 드라이브 없음";
 "sidebar_title" = "NTFS 드라이브";
+"software_update" = "소프트웨어 업데이트";
 "state_not_mounted" = "마운트되지 않음";
 "state_read_only" = "읽기 전용";
 "state_read_write" = "읽기/쓰기";

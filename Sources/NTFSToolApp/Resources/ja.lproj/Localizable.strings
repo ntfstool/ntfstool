@@ -17,6 +17,7 @@
 "ro_protected_title" = "書き込み禁止になっています";
 "ro_protected_body" = "ドライブまたはカードリーダーのロックスイッチを解除し、接続し直してください。";
 "banner_ro_system" = "このドライブは macOS 標準の読み出し専用ドライバでマウントされています。";
+"banner_ro_os" = "macOS 15 では NTFS ドライブの読み出しのみ可能です。書き込みには macOS 26 が必要です。";
 "banner_unmounted" = "このドライブはマウントされていません。";
 "busy_body" = "このドライブを使用しているファイルや App を閉じてから、もう一度お試しください。";
 "busy_ejecting" = "取り出し中…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "Finder に表示";
 "sidebar_none" = "NTFS ドライブが接続されていません";
 "sidebar_title" = "NTFS ドライブ";
+"software_update" = "ソフトウェアアップデート";
 "state_not_mounted" = "未マウント";
 "state_read_only" = "読み取り専用";
 "state_read_write" = "読み書き可能";

@@ -17,6 +17,7 @@
 "ro_protected_title" = "القرص محمي من الكتابة";
 "ro_protected_body" = "أوقف مفتاح القفل على القرص أو قارئ البطاقات، ثم أعد توصيله.";
 "banner_ro_system" = "حمّل macOS هذا القرص بمشغّله المدمج للقراءة فقط.";
+"banner_ro_os" = "يتيح macOS 15 قراءة أقراص NTFS فقط، أما الكتابة فتتطلب macOS 26.";
 "banner_unmounted" = "هذا القرص غير محمَّل.";
 "busy_body" = "أغلق الملفات والتطبيقات التي تستخدم هذا القرص، ثم حاول مرة أخرى.";
 "busy_ejecting" = "جارٍ الإخراج…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "إظهار في Finder";
 "sidebar_none" = "لا يوجد قرص NTFS موصول";
 "sidebar_title" = "أقراص NTFS";
+"software_update" = "تحديث البرامج";
 "state_not_mounted" = "غير محمّل";
 "state_read_only" = "قراءة فقط";
 "state_read_write" = "قراءة وكتابة";

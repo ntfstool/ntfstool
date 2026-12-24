@@ -17,6 +17,7 @@
 "ro_protected_title" = "ไดรฟ์เปิดการป้องกันการเขียนอยู่";
 "ro_protected_body" = "ปิดสวิตช์ล็อกบนไดรฟ์หรือเครื่องอ่านการ์ด แล้วต่อใหม่";
 "banner_ro_system" = "macOS เมานต์ไดรฟ์นี้ด้วยไดรเวอร์อ่านอย่างเดียวในตัว";
+"banner_ro_os" = "macOS 15 อ่านไดรฟ์ NTFS ได้อย่างเดียว การเขียนต้องใช้ macOS 26";
 "banner_unmounted" = "ไดรฟ์นี้ยังไม่ได้เมานต์";
 "busy_body" = "ปิดไฟล์และแอปที่ใช้ไดรฟ์นี้อยู่ แล้วลองอีกครั้ง";
 "busy_ejecting" = "กำลังดีดออก…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "แสดงใน Finder";
 "sidebar_none" = "ไม่มีไดรฟ์ NTFS ที่เชื่อมต่อ";
 "sidebar_title" = "ไดรฟ์ NTFS";
+"software_update" = "รายการอัปเดตซอฟต์แวร์";
 "state_not_mounted" = "ไม่ได้ติดตั้ง";
 "state_read_only" = "อ่านอย่างเดียว";
 "state_read_write" = "อ่านและเขียน";

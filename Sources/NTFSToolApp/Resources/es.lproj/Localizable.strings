@@ -17,6 +17,7 @@
 "ro_protected_title" = "Unidad protegida contra escritura";
 "ro_protected_body" = "Desactiva el interruptor de bloqueo de la unidad o del lector de tarjetas y vuelve a conectarla.";
 "banner_ro_system" = "macOS montó esta unidad con su controlador integrado de solo lectura.";
+"banner_ro_os" = "macOS 15 solo puede leer unidades NTFS. Para escribir se necesita macOS 26.";
 "banner_unmounted" = "Esta unidad no está montada.";
 "busy_body" = "Cierra los archivos y apps que usan esta unidad e inténtalo de nuevo.";
 "busy_ejecting" = "Expulsando…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "Mostrar en el Finder";
 "sidebar_none" = "No hay unidades NTFS conectadas";
 "sidebar_title" = "Unidades NTFS";
+"software_update" = "Actualización de software";
 "state_not_mounted" = "No montado";
 "state_read_only" = "Solo lectura";
 "state_read_write" = "Lectura y escritura";

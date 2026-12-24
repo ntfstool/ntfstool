@@ -65,6 +65,8 @@ public struct InsertionCard: Equatable, CustomStringConvertible {
         case mounted(readOnly: NTFSToolReadOnlyReason?)
         /// Not writable yet (Apple's read-only driver, or not mounted): offer "Make Writable".
         case needsAction
+        /// Read-only because of macOS 15; nothing in this app can change that.
+        case unsupportedOS
     }
     public var volumeID: String
     public var name: String
@@ -93,7 +95,7 @@ public extension InsertionCard {
     var title: String {
         switch kind {
         case .mounted(let ro): return L(ro != nil ? "card_mounted_ro_title" : "card_mounted_title", ["name": name])
-        case .needsAction: return L("card_needs_title", ["name": name])
+        case .needsAction, .unsupportedOS: return L("card_needs_title", ["name": name])
         }
     }
 
@@ -101,13 +103,14 @@ public extension InsertionCard {
         switch kind {
         case .mounted(let ro): return L(ro.map { "banner_ro_\($0.rawValue)" } ?? "card_mounted_body")
         case .needsAction: return L("card_needs_body")
+        case .unsupportedOS: return L("banner_ro_os")
         }
     }
 
     /// Notification buttons, most important first.
     var actions: [InsertionAction] {
         switch kind {
-        case .mounted: return [.open, .eject]
+        case .mounted, .unsupportedOS: return [.open, .eject]
         case .needsAction: return [.mount]
         }
     }

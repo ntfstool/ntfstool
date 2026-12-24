@@ -17,6 +17,7 @@
 "ro_protected_title" = "Ổ đang bật chống ghi";
 "ro_protected_body" = "Tắt khóa chống ghi trên ổ hoặc đầu đọc thẻ, rồi cắm lại.";
 "banner_ro_system" = "macOS đã gắn ổ này bằng trình điều khiển chỉ đọc có sẵn.";
+"banner_ro_os" = "macOS 15 chỉ đọc được ổ NTFS. Muốn ghi, cần macOS 26.";
 "banner_unmounted" = "Ổ này chưa được gắn.";
 "busy_body" = "Hãy đóng các tệp và ứng dụng đang dùng ổ này rồi thử lại.";
 "busy_ejecting" = "Đang đẩy ra…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "Hiển thị trong Finder";
 "sidebar_none" = "Chưa kết nối ổ NTFS";
 "sidebar_title" = "Ổ NTFS";
+"software_update" = "Cập nhật phần mềm";
 "state_not_mounted" = "Chưa gắn";
 "state_read_only" = "Chỉ đọc";
 "state_read_write" = "Đọc và ghi";

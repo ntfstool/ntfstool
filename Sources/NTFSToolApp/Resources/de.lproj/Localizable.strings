@@ -17,6 +17,7 @@
 "ro_protected_title" = "Laufwerk ist schreibgeschützt";
 "ro_protected_body" = "Schreibschutzschalter am Laufwerk oder Kartenleser ausschalten und das Laufwerk neu verbinden.";
 "banner_ro_system" = "macOS hat dieses Laufwerk mit dem eingebauten Nur-Lesen-Treiber aktiviert.";
+"banner_ro_os" = "macOS 15 kann NTFS-Laufwerke nur lesen. Zum Schreiben ist macOS 26 nötig.";
 "banner_unmounted" = "Dieses Laufwerk ist nicht aktiviert.";
 "busy_body" = "Schließen Sie Dateien und Apps, die dieses Laufwerk verwenden, und versuchen Sie es erneut.";
 "busy_ejecting" = "Wird ausgeworfen …";
@@ -90,6 +91,7 @@
 "show_in_finder" = "Im Finder zeigen";
 "sidebar_none" = "Kein NTFS-Laufwerk angeschlossen";
 "sidebar_title" = "NTFS-Laufwerke";
+"software_update" = "Softwareupdate";
 "state_not_mounted" = "Nicht eingebunden";
 "state_read_only" = "Nur lesen";
 "state_read_write" = "Lesen & Schreiben";

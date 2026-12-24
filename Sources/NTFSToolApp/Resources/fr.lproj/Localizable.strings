@@ -17,6 +17,7 @@
 "ro_protected_title" = "Disque protégé en écriture";
 "ro_protected_body" = "Désactivez l'interrupteur de verrouillage du disque ou du lecteur de cartes, puis rebranchez le disque.";
 "banner_ro_system" = "macOS a monté ce disque avec son pilote intégré en lecture seule.";
+"banner_ro_os" = "macOS 15 peut uniquement lire les disques NTFS. L'écriture nécessite macOS 26.";
 "banner_unmounted" = "Ce disque n'est pas monté.";
 "busy_body" = "Fermez les fichiers et apps qui utilisent ce disque, puis réessayez.";
 "busy_ejecting" = "Éjection…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "Afficher dans le Finder";
 "sidebar_none" = "Aucun disque NTFS connecté";
 "sidebar_title" = "Disques NTFS";
+"software_update" = "Mise à jour de logiciels";
 "state_not_mounted" = "Non monté";
 "state_read_only" = "Lecture seule";
 "state_read_write" = "Lecture et écriture";

@@ -276,6 +276,39 @@ final class NTFSToolModelTests: XCTestCase {
         XCTAssertFalse(model.showsGuide)
     }
 
+    /// macOS 15 never picks our module, so nothing may suggest that the drive can be made writable here.
+    func testMacOS15ExplainsInsteadOfGuiding() {
+        drv.current = .unsupportedOS
+        sys.driverEnabled = false
+        addSystemRO(physical: true)
+        XCTAssertFalse(model.canWrite)
+        XCTAssertFalse(model.showsGuide)
+        XCTAssertFalse(model.suggestsGuide)
+        XCTAssertTrue(model.showsProLink(for: v("disk8s1")))
+        model.makeWritable(v("disk8s1"))
+        XCTAssertEqual(drv.opened, 0, "the extension switch does not help")
+        XCTAssertTrue(presenter.alerts.isEmpty, "no eject-and-reconnect loop")
+        XCTAssertEqual(v("disk8s1").state, .readOnlySystem, "the drive stays mounted")
+        model.openSoftwareUpdate()
+        XCTAssertEqual(presenter.opened, [NTFSToolModel.softwareUpdateURL])
+        sys.denyPhysicalMount = false
+        model.mount(v("disk6s1"))
+        XCTAssertEqual(v("disk6s1").state, .readOnlySystem, "an unmounted drive can still be mounted for reading")
+        XCTAssertTrue(presenter.alerts.isEmpty)
+    }
+
+    func testMacOS15MountRefusedAsksToReconnectWithoutPromisingWriting() {
+        drv.current = .unsupportedOS
+        var vol = DemoDiskSystem.vol("disk8s1", "USB", size: 64_000_000_000, used: 1, writable: false)
+        vol.mountPoint = ""
+        sys.disks.append(DemoDiskSystem.Disk(volume: vol, state: .unmounted, physical: true))
+        sys.denyPhysicalMount = true
+        model.refresh()
+        model.mount(v("disk8s1"))
+        XCTAssertFalse(presenter.shown("reconnect_body"))
+        XCTAssertEqual(presenter.alerts.count, 1)
+    }
+
     func testLinksOpenOnlyOnRequest() {
         XCTAssertTrue(presenter.opened.isEmpty, "nothing is opened without a click")
         model.openWebsite()
@@ -378,6 +411,8 @@ final class NTFSToolModelTests: XCTestCase {
         XCTAssertEqual(NTFSToolDemo.scene("readonly").0.disks.first?.state, .readOnly(.notSafelyClosed))
         XCTAssertEqual(NTFSToolDemo.scene("needs-check").0.disks.first?.state, .readOnly(.needsCheck))
         XCTAssertEqual(NTFSToolDemo.scene("write-protected").0.disks.first?.state, .readOnly(.writeProtected))
+        XCTAssertEqual(NTFSToolDemo.scene("macos15").1.current, .unsupportedOS)
+        XCTAssertEqual(NTFSToolDemo.scene("macos15").0.disks.map(\.state), [.readOnlySystem, .unmounted])
         XCTAssertTrue(NTFSToolDemo.scene("empty").0.disks.isEmpty)
         XCTAssertEqual(NTFSToolDemo.scene(nil).0.disks.count, 3)
         let s = DemoDiskSystem(disks: [])
@@ -419,7 +454,7 @@ final class NTFSToolSnapshotTests: XCTestCase {
         guard #available(macOS 13.0, *) else { return }
         for lang in ["en", "zh-Hans", "ar"] {
             L10n.shared.use(AppLanguage.byLproj(lang)!)
-            for scene in ["main", "guide", "readonly", "empty"] {
+            for scene in ["main", "guide", "macos15", "macos15-empty", "readonly", "empty"] {
                 let m = model(scene)
                 try render(NTFSToolRootView(model: m), "\(scene)-\(lang)")
                 try render(NTFSToolDetailView(model: m), "detail-\(scene)-\(lang)", size: NSSize(width: 760, height: 640))
@@ -648,6 +683,13 @@ final class NTFSToolInsertionTests: XCTestCase {
         XCTAssertEqual(cards.last?.actions.map(\.title), [L("make_writable")])
         model.performInsertion(volumeID: "disk9s1", action: .mount)
         XCTAssertEqual(drv.opened, 1, "clicking it starts the extension guide")
+        drv.current = .unsupportedOS
+        sys.plugIn(DemoDiskSystem.vol("disk11s1", "M15", size: 1, used: 0, writable: false))
+        model.diskChanged()
+        XCTAssertEqual(cards.last?.kind, .unsupportedOS)
+        XCTAssertEqual(cards.last?.body, L("banner_ro_os"))
+        XCTAssertEqual(cards.last?.actions, [.open, .eject], "macOS 15: no Make Writable")
+        drv.current = .needsEnable
         sys.driverEnabled = true
         sys.readOnlyReasons = ["disk10s1": .needsCheck]
         sys.plugIn(DemoDiskSystem.vol("disk10s1", "HIB", size: 1, used: 0, writable: false))

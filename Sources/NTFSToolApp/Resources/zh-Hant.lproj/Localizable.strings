@@ -17,6 +17,7 @@
 "ro_protected_title" = "磁碟已開啟防寫保護";
 "ro_protected_body" = "關閉磁碟或讀卡機上的防寫開關，再重新接上。";
 "banner_ro_system" = "macOS 內建驅動程式以唯讀方式掛載了這個磁碟。";
+"banner_ro_os" = "macOS 15 只能讀取 NTFS 磁碟，寫入需要 macOS 26。";
 "banner_unmounted" = "這個磁碟尚未掛載。";
 "busy_body" = "請先關閉正在使用這個磁碟的檔案和 App，然後再試。";
 "busy_ejecting" = "正在退出…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "在 Finder 中顯示";
 "sidebar_none" = "未連接 NTFS 磁碟";
 "sidebar_title" = "NTFS 磁碟";
+"software_update" = "軟體更新";
 "state_not_mounted" = "未安裝";
 "state_read_only" = "唯讀";
 "state_read_write" = "可讀寫";

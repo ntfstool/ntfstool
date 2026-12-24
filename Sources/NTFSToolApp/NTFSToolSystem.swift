@@ -99,9 +99,11 @@ public enum NTFSToolDriverStatus: Equatable {
     case ready
     /// Installed but switched off; the user has to enable it.
     case needsEnable
-    /// Cannot be determined. FSKit only lets apps query extension state on
-    /// macOS 26 and later; on older systems the UI falls back to hints.
+    /// Cannot be determined (extension not found, or no answer in time); the UI falls back to hints.
     case unknown
+    /// macOS 15: the system always mounts NTFS drives with Apple's read-only driver, whether or not
+    /// the extension is on. Turning it on or reconnecting the drive does not help.
+    case unsupportedOS
 }
 
 /// Reads the extension status and opens the place where the user enables it.

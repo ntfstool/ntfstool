@@ -104,7 +104,9 @@ struct NTFSToolSidebarRow: View {
         .simultaneousGesture(TapGesture(count: 2).onEnded { model.open(v) })
         .contextMenu {
             if v.volume.isMounted { Button(L("show_in_finder")) { model.open(v) } }
-            if v.state == .readOnlySystem || v.state == .unmounted { Button(L("make_writable")) { model.makeWritable(v) } }
+            if !model.canWrite {
+                if v.state == .unmounted { Button(L("mount")) { model.mount(v) } }
+            } else if v.state == .readOnlySystem || v.state == .unmounted { Button(L("make_writable")) { model.makeWritable(v) } }
             Button(L("eject")) { model.eject(v) }
         }
     }
@@ -148,6 +150,8 @@ struct NTFSToolDetailContent: View {
             CapacityView(volume: v.volume)
             InfoGrid(volume: v.volume)
             switch v.state {
+            case .readOnlySystem where !model.canWrite:
+                Banner(symbol: "lock.fill", tint: .orange, text: L("banner_ro_os"), button: L("software_update")) { model.openSoftwareUpdate() }
             case .readOnlySystem where !model.showsGuide:
                 Banner(symbol: "lock.fill", tint: .orange, text: L("banner_ro_system"), button: L("make_writable")) { model.makeWritable(v) }
             case .readOnly(let reason):
@@ -229,7 +233,7 @@ struct NTFSToolEmptyContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             if model.showsGuide || model.suggestsGuide { NTFSToolGuideCard(model: model) }
-            NTFSToolEmptyState()
+            NTFSToolEmptyState(canWrite: model.canWrite)
         }
         .padding(.horizontal, 28)
         .padding(.vertical, 24)
@@ -241,7 +245,7 @@ struct NTFSToolEmptyContent: View {
 ///
 /// Full version (extension known to be off, or guide running): explanation,
 /// three steps, the button, and a spinner while waiting. Short version (status
-/// unknown on older macOS but a drive is read-only): a one-line hint and the button.
+/// unknown but a drive is read-only): a one-line hint and the button.
 struct NTFSToolGuideCard: View {
     @ObservedObject var model: NTFSToolModel
 
@@ -286,11 +290,13 @@ struct NTFSToolGuideCard: View {
 
 /// Big "Plug in an NTFS drive" placeholder.
 struct NTFSToolEmptyState: View {
+    /// False on macOS 15: do not promise read-write mounting.
+    let canWrite: Bool
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: "externaldrive.badge.plus").font(.system(size: 56, weight: .light)).foregroundColor(.secondary)
             Text(L("empty_title")).font(.title3.weight(.semibold))
-            Text(L("empty_body")).font(.callout).foregroundColor(.secondary).multilineTextAlignment(.center).frame(maxWidth: 400)
+            Text(L(canWrite ? "empty_body" : "banner_ro_os")).font(.callout).foregroundColor(.secondary).multilineTextAlignment(.center).frame(maxWidth: 400)
         }
         .padding(.vertical, 40)
         .frame(maxWidth: .infinity)

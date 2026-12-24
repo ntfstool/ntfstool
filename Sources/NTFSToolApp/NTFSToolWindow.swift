@@ -174,7 +174,7 @@ public final class NTFSToolWindowController: NSWindowController, NSToolbarDelega
     func refreshToolbar() {
         let v = model.selected
         let idle = v.map { model.busy[$0.id] == nil } ?? false
-        items[Self.writableItem]?.isEnabled = idle && (v?.state == .readOnlySystem || v?.state == .unmounted)
+        items[Self.writableItem]?.isEnabled = idle && model.canWrite && (v?.state == .readOnlySystem || v?.state == .unmounted)
         items[Self.openItem]?.isEnabled = idle && (v?.volume.isMounted ?? false)
         items[Self.ejectItem]?.isEnabled = idle && v != nil
         window?.subtitle = v?.volume.displayName ?? ""

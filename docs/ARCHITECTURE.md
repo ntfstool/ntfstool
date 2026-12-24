@@ -36,7 +36,8 @@ Foundation-only `EventLog` that is compiled into both.
 Nobody in this repository calls `mount`. When a disk is plugged in, `diskarbitrationd` looks at the partition
 type, finds file system modules whose `FSMediaTypes` (written into the module's Info.plist by
 `scripts/build-fskit.sh`) match, and asks each module to `probe` the device. Apple's built-in NTFS driver (read
-only) is always a candidate; NTFSTool's module wins once the user has enabled it in
+only) is always a candidate. On macOS 15 it always wins, so the app says so instead of showing the guide
+(`NTFSToolDriverStatus.unsupportedOS`). On macOS 26 and later NTFSTool's module wins once the user has enabled it in
 **System Settings → Login Items & Extensions → File System Extensions**. That is why the app's main job is to
 detect that state and guide the user there (`NTFSToolModel`, `LiveDriverStatus`, `NTFSToolGuideCard`).
 

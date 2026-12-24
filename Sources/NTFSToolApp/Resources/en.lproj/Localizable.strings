@@ -17,6 +17,7 @@
 "ro_protected_title" = "Drive Is Write-Protected";
 "ro_protected_body" = "Turn off the lock switch on the drive or card reader, then reconnect it.";
 "banner_ro_system" = "macOS mounted this drive with its built-in read-only driver.";
+"banner_ro_os" = "macOS 15 can only read NTFS drives. Writing requires macOS 26.";
 "banner_unmounted" = "This drive isn't mounted.";
 "busy_body" = "Close the files and apps that are using this drive, then try again.";
 "busy_ejecting" = "Ejecting…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "Show in Finder";
 "sidebar_none" = "No NTFS drive connected";
 "sidebar_title" = "NTFS Drives";
+"software_update" = "Software Update";
 "state_not_mounted" = "Not Mounted";
 "state_read_only" = "Read-Only";
 "state_read_write" = "Read & Write";

@@ -17,6 +17,7 @@
 "ro_protected_title" = "Unidade protegida contra gravação";
 "ro_protected_body" = "Desative a trava na unidade ou no leitor de cartões e conecte-a novamente.";
 "banner_ro_system" = "O macOS montou esta unidade com o driver nativo somente leitura.";
+"banner_ro_os" = "O macOS 15 só consegue ler unidades NTFS. Para gravar, é preciso o macOS 26.";
 "banner_unmounted" = "Esta unidade não está montada.";
 "busy_body" = "Feche os arquivos e apps que usam esta unidade e tente novamente.";
 "busy_ejecting" = "Ejetando…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "Mostrar no Finder";
 "sidebar_none" = "Nenhuma unidade NTFS conectada";
 "sidebar_title" = "Unidades NTFS";
+"software_update" = "Atualização de Software";
 "state_not_mounted" = "Não Montado";
 "state_read_only" = "Somente Leitura";
 "state_read_write" = "Leitura e gravação";

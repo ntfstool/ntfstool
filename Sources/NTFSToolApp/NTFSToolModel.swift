@@ -32,6 +32,7 @@ public final class NTFSToolModel: ObservableObject {
     public static let githubURL = URL(string: "https://github.com/ntfstool/ntfstool")!
     /// Information page about NTFSTool Pro, the separate edition that can also
     /// handle cases this free app cannot (see `showsProLink`).
+    public static let softwareUpdateURL = URL(string: "x-apple.systempreferences:com.apple.Software-Update-Settings.extension")!
     public static let proURL = URL(string: "https://ntfstool.com/?utm_source=github_opensource")!
     /// System Settings > General > Login Items & Extensions; used when the
     /// system cannot open the File System Extensions list directly.
@@ -85,15 +86,21 @@ public final class NTFSToolModel: ObservableObject {
     public var selected: NTFSToolVolume? { volumes.first { $0.id == selectedID } ?? volumes.first }
     /// Show the "turn on the extension" card: it is known to be off, or the guide is running.
     public var showsGuide: Bool { driver == .needsEnable || guideWaiting }
-    /// When the status cannot be queried (older macOS), a volume mounted by
+    /// When the status cannot be queried, a volume mounted by
     /// Apple's read-only driver is the best hint that the extension is off,
     /// so a short version of the card is shown.
     public var suggestsGuide: Bool { driver == .unknown && volumes.contains { $0.state == .readOnlySystem } }
 
     /// Whether to show the quiet "Learn about NTFSTool Pro" link for a volume.
     /// Only where this app genuinely cannot help: Windows left the drive in a
-    /// state that this app does not repair. A lock switch needs no other app.
-    public func showsProLink(for v: NTFSToolVolume) -> Bool { v.state == .readOnly(.notSafelyClosed) || v.state == .readOnly(.needsCheck) }
+    /// state that this app does not repair, or macOS 15 cannot write with FSKit.
+    /// A lock switch needs no other app.
+    public func showsProLink(for v: NTFSToolVolume) -> Bool {
+        v.state == .readOnly(.notSafelyClosed) || v.state == .readOnly(.needsCheck) || (v.state == .readOnlySystem && !canWrite)
+    }
+
+    /// False on macOS 15, where the system only mounts NTFS drives read-only (see `NTFSToolDriverStatus.unsupportedOS`).
+    public var canWrite: Bool { driver != .unsupportedOS }
 
     func ui(_ block: @escaping () -> Void) { exec.publish(block) }
 
@@ -107,7 +114,7 @@ public final class NTFSToolModel: ObservableObject {
     func refreshNow() -> [NTFSToolVolume] {
         let vols = system.volumes()
         let drv = driverStatus.status()
-        noteInsertions(vols)
+        noteInsertions(vols, drv)
         ui {
             self.volumes = vols
             self.driver = drv
@@ -120,14 +127,14 @@ public final class NTFSToolModel: ObservableObject {
     }
 
     /// Emits an insertion card for every volume that was not there last time.
-    func noteInsertions(_ vols: [NTFSToolVolume]) {
+    func noteInsertions(_ vols: [NTFSToolVolume], _ drv: NTFSToolDriverStatus) {
         if let seen = insertionSeen {
             for v in vols where !seen.contains(v.id) {
                 let kind: InsertionCard.Kind
                 switch v.state {
                 case .writable: kind = .mounted(readOnly: nil)
                 case .readOnly(let reason): kind = .mounted(readOnly: reason)
-                case .readOnlySystem, .unmounted: kind = .needsAction
+                case .readOnlySystem, .unmounted: kind = drv == .unsupportedOS ? .unsupportedOS : .needsAction
                 }
                 let card = InsertionCard(volumeID: v.id, name: v.volume.displayName, kind: kind)
                 ui { self.onInsertion(card) }
@@ -164,11 +171,12 @@ public final class NTFSToolModel: ObservableObject {
     /// The make-writable flow:
     ///
     /// 1. Volumes our module had to mount read-only cannot be fixed here: explain why and stop.
-    /// 2. Extension off: start the guide instead (unless `quiet`).
-    /// 3. If Apple's read-only driver has it mounted, unmount it first.
-    /// 4. Ask DiskArbitration to mount it again; with the extension on, the
+    /// 2. macOS 15: cannot be made writable; only mount it if it is not mounted.
+    /// 3. Extension off: start the guide instead (unless `quiet`).
+    /// 4. If Apple's read-only driver has it mounted, unmount it first.
+    /// 5. Ask DiskArbitration to mount it again; with the extension on, the
     ///    system picks our module and the volume becomes writable.
-    /// 5. The sandbox may refuse step 4 for physical drives. Then the only way
+    /// 6. The sandbox may refuse step 5 for physical drives. Then the only way
     ///    is to eject the drive and reconnect it, so the user is asked to do that.
     func makeWritableFlow(_ v: NTFSToolVolume, quiet: Bool = false) {
         switch v.state {
@@ -179,7 +187,12 @@ public final class NTFSToolModel: ObservableObject {
         case .readOnlySystem, .unmounted:
             break
         }
-        if driverStatus.status() == .needsEnable {
+        let status = driverStatus.status()
+        if status == .unsupportedOS {
+            if v.state == .unmounted { mountReadOnlyFlow(v) }
+            return
+        }
+        if status == .needsEnable {
             refreshNow()
             if !quiet { startGuide() }
             return
@@ -208,6 +221,17 @@ public final class NTFSToolModel: ObservableObject {
             return
         }
         reconnectFlow(v, unmountedAlready: true)
+    }
+
+    /// macOS 15: mount with Apple's read-only driver. If the sandbox refuses, the drive has to be reconnected.
+    func mountReadOnlyFlow(_ v: NTFSToolVolume) {
+        setBusy(v.id, .mounting)
+        defer { setBusy(v.id, nil) }
+        let r = system.mount(v.id)
+        refreshNow()
+        guard r != .ok else { return }
+        // No message: `reconnect_body` promises a writable mount.
+        if presenter.alert(title: L("reconnect_title"), message: "", buttons: [L("eject"), L("cancel")], style: .info) == 0 { ejectFlow(v) }
     }
 
     /// The app could not remount the drive itself: offer to eject it safely so
@@ -321,6 +345,8 @@ public final class NTFSToolModel: ObservableObject {
     public func openWebsite() { presenter.open(NTFSToolModel.websiteURL) }
     public func openHelp() { presenter.open(NTFSToolModel.helpURL) }
     public func openGitHub() { presenter.open(NTFSToolModel.githubURL) }
+    /// System Settings › General › Software Update.
+    public func openSoftwareUpdate() { presenter.open(NTFSToolModel.softwareUpdateURL) }
     public func openProInfo() { presenter.open(NTFSToolModel.proURL) }
 
     /// Handles a click on an insertion notification or one of its buttons.
@@ -360,6 +386,7 @@ public final class LiveDriverStatus: NTFSToolDriverStatusProviding {
     public init() {}
 
     public func status() -> NTFSToolDriverStatus {
+        guard #available(macOS 26, *) else { return .unsupportedOS }
         guard let on = FSKitSystem.isEnabled(bundleID: LiveDriverStatus.bundleID) else { return .unknown }
         return on ? .ready : .needsEnable
     }

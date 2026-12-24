@@ -15,8 +15,9 @@
 "state_ro_protected" = "Salt okunur (yazmaya karşı korumalı)";
 "banner_ro_protected" = "Bu sürücü yazmaya karşı korumalı, bu yüzden salt okunur.";
 "ro_protected_title" = "Sürücü yazmaya karşı korumalı";
-"ro_protected_body" = "Sürücüdeki veya kart okuyucudaki kilit anahtarını kapatıp yeniden takın.";
+"ro_protected_body" = "Sürücüdeki veya kart okuyucudaki yazma koruması anahtarını kapatıp sürücüyü yeniden takın.";
 "banner_ro_system" = "macOS bu sürücüyü yerleşik salt okunur sürücüyle bağladı.";
+"banner_ro_os" = "macOS 15, NTFS sürücüleri yalnızca okuyabilir. Yazmak için macOS 26 gerekir.";
 "banner_unmounted" = "Bu sürücü bağlı değil.";
 "busy_body" = "Bu sürücüyü kullanan dosya ve uygulamaları kapatıp yeniden deneyin.";
 "busy_ejecting" = "Çıkarılıyor…";
@@ -90,6 +91,7 @@
 "show_in_finder" = "Finder'da Göster";
 "sidebar_none" = "Bağlı NTFS sürücü yok";
 "sidebar_title" = "NTFS Sürücüler";
+"software_update" = "Yazılım Güncelleme";
 "state_not_mounted" = "Monte Edilmemiş";
 "state_read_only" = "Salt Okunur";
 "state_read_write" = "Okuma ve Yazma";
