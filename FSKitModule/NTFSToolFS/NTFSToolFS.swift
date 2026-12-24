@@ -650,7 +650,7 @@ final class NTFSToolVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseOpe
     func closeItem(_ item: FSItem, modes: FSVolume.OpenModes, replyHandler: @escaping (Error?) -> Void) {
         if !isNull(item), modes.isEmpty, !ntfs.readOnly {
             do {
-                try ntfs.flush(n(item).ino)
+                try ntfs.flushOnClose(n(item).ino)
             } catch {
                 log.error("closeItem flush failed ino=\(self.n(item).ino): \(error.localizedDescription, privacy: .public)")
                 replyHandler(posixError(error))

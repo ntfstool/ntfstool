@@ -388,6 +388,11 @@ public final class NTFSVolume {
     public func truncate(_ ino: UInt64, size: UInt64) throws { try locked { v in try check(ntfstool_truncate(v, ino, size)) } }
     /// Write the item's metadata back and flush the device (called on last close).
     public func flush(_ ino: UInt64) throws { try locked { v in try check(ntfstool_flush(v, ino)) } }
+    /// Flush a file on its last close. A file that was deleted while it was still
+    /// open has nothing left to write back, so that is not an error.
+    public func flushOnClose(_ ino: UInt64) throws {
+        do { try flush(ino) } catch let e as NTFSError where e.code == ENOENT {}
+    }
     /// Flush the device.
     public func sync() throws { try locked { v in try check(ntfstool_sync(v)) } }
 

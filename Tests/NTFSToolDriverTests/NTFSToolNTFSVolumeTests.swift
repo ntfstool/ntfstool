@@ -14,6 +14,18 @@ import NTFSToolDriver
 import Foundation
 import XCTest
 
+/// A device whose cache flush can be made to fail.
+private final class FailingSyncDevice: BlockDevice {
+    let inner: FileBlockDevice
+    var syncResult: Int32 = 0
+    init(_ inner: FileBlockDevice) { self.inner = inner }
+    var size: UInt64 { inner.size }
+    var blockSize: UInt32 { inner.blockSize }
+    func read(into buffer: UnsafeMutableRawPointer, offset: UInt64, length: UInt64) -> Int32 { inner.read(into: buffer, offset: offset, length: length) }
+    func write(from buffer: UnsafeRawPointer, offset: UInt64, length: UInt64) -> Int32 { inner.write(from: buffer, offset: offset, length: length) }
+    func sync() -> Int32 { syncResult != 0 ? syncResult : inner.sync() }
+}
+
 final class NTFSVolumeTests: XCTestCase {
     static let tools: URL? = {
         let env = ProcessInfo.processInfo.environment["NTFSTOOL_NTFS_TOOLS"].map { [$0] } ?? []
@@ -195,6 +207,25 @@ final class NTFSVolumeTests: XCTestCase {
         XCTAssertEqual(g, f)
         XCTAssertEqual(try vol.read(g, length: 100), Data("hello ntfs".utf8))
         posix(ENOENT) { _ = try vol.lookup("HELLO.TXT", in: R) } // POSIX (case-sensitive) lookups by default
+    }
+
+    /// Closing a file that was deleted while open succeeds; a device that fails to write back does not.
+    func testFlushOnCloseReportsOnlyRealErrors() throws {
+        let gone = try vol.create("gone.txt", in: R, type: .file)
+        try vol.write(gone, offset: 0, data: random(20_000))
+        try vol.remove("gone.txt", in: R)
+        posix(ENOENT) { try vol.flush(gone) }
+        XCTAssertNoThrow(try vol.flushOnClose(gone))
+
+        let failing = FailingSyncDevice(try FileBlockDevice(path: image.path))
+        try vol.unmount()
+        vol = try NTFSVolume(device: failing)
+        let f = try vol.create("kept.txt", in: R, type: .file)
+        try vol.write(f, offset: 0, data: Data("data".utf8))
+        failing.syncResult = EIO
+        posix(EIO) { try vol.flushOnClose(f) }
+        failing.syncResult = 0
+        try vol.flushOnClose(f)
     }
 
     func testUnalignedAndLargeWritesThroughAlignmentLayer() throws {
