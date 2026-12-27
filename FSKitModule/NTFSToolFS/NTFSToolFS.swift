@@ -281,11 +281,11 @@ extension NTFSToolFileSystem: FSManageableResourceMaintenanceOperations {
 ///
 /// FSKit keeps FSItem objects alive while the kernel references the vnode, and
 /// tells us via `reclaimItem` when it is done. We remember the parent inode for
-/// `..` and `parentID`, and, for directories, the current enumeration snapshot.
+/// `..` and `parentID`, and, for directories, the enumeration cursor state.
 final class NItem: FSItem {
     let ino: UInt64
     var parent: UInt64
-    var snapshot: NTFSToolFSKit.DirectorySnapshot?
+    var enumeration = NTFSToolFSKit.DirectoryEnumerationState()
     init(ino: UInt64, parent: UInt64) {
         self.ino = ino
         self.parent = parent
@@ -296,16 +296,14 @@ final class NItem: FSItem {
 ///
 /// Concurrency: FSKit may call these methods concurrently from several threads.
 /// NTFSVolume serializes all NTFS access with its own lock; `items` below only
-/// protects this class's item registry and directory snapshots.
+/// protects this class's item registry and per-directory enumeration state.
 final class NTFSToolVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseOperations, FSVolume.ReadWriteOperations,
     FSVolume.RenameOperations, FSVolume.XattrOperations {
     let ntfs: NTFSVolume
-    /// Protects `registry`, `generation` and NItem.snapshot.
+    /// Protects `registry` and NItem.enumeration.
     let items = NSLock()
     /// One NItem per inode number, so FSKit always gets the same object for the same file.
     var registry: [UInt64: NItem] = [:]
-    /// Bumped on every directory modification; used as the enumeration verifier.
-    var generation: UInt64 = 1
     lazy var root = item(NTFSVolume.rootIno, parent: NTFSVolume.rootIno)
 
     init(_ ntfs: NTFSVolume) {
@@ -325,11 +323,10 @@ final class NTFSToolVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseOpe
         return i
     }
 
-    /// A directory's contents changed: invalidate its snapshot and change the verifier.
+    /// A directory's contents changed: bump its verifier while preserving in-flight resume anchors.
     func changed(_ dir: FSItem) {
         items.lock()
-        generation += 1
-        (dir as? NItem)?.snapshot = nil
+        (dir as? NItem)?.enumeration.markChanged()
         items.unlock()
     }
 
@@ -583,8 +580,12 @@ final class NTFSToolVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseOpe
 
     /// Directory enumeration with cookies.
     ///
-    /// Cookie 0 starts a new pass and takes a fresh `DirectorySnapshot`; later
-    /// calls continue from the cookie as long as the verifier still matches.
+    /// Cookie 0 starts a new pass and takes a fresh canonically sorted `DirectorySnapshot`.
+    /// Later calls reuse the snapshot while the verifier matches; if the directory changed
+    /// between pages (for example, Finder deleting entries as it enumerates), the cookie is
+    /// resolved via its recorded last-emitted entry name against a fresh snapshot instead of
+    /// slicing the shortened listing with the old array index. Cookies that cannot be resolved
+    /// fail with `FSError(.invalidDirectoryCookie)`.
     /// For plain readdir (no attributes requested) "." and ".." are emitted
     /// first with cookies 0 and 1, so real entries are numbered from 2.
     /// For getattrlistbulk-style calls (attributes requested) they are omitted.
@@ -592,23 +593,39 @@ final class NTFSToolVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseOpe
                             attributes: FSItem.GetAttributesRequest?, packer: FSDirectoryEntryPacker,
                             replyHandler: @escaping (FSDirectoryVerifier, Error?) -> Void) {
         let dir = n(directory)
+        let base: UInt64 = attributes == nil ? 2 : 0
         do {
             items.lock()
-            var snap = dir.snapshot
-            let gen = generation
+            let resolution = dir.enumeration.resolve(rawCookie: cookie.rawValue, verifier: verifier.rawValue, base: base)
+            let gen = dir.enumeration.generation
             items.unlock()
-            if cookie.rawValue == 0 || snap == nil || snap!.verifier != verifier.rawValue {
-                snap = NTFSToolFSKit.DirectorySnapshot(entries: try ntfs.list(dir.ino), verifier: gen)
-                items.lock(); dir.snapshot = snap; items.unlock()
+
+            let snap: NTFSToolFSKit.DirectorySnapshot
+            let startIndex: Int
+            switch resolution {
+            case .invalidCookie:
+                replyHandler(verifier, FSError(.invalidDirectoryCookie))
+                return
+            case .reuse(let existing, let idx):
+                snap = existing
+                startIndex = idx
+            case .refresh(let afterName):
+                let listed = try ntfs.list(dir.ino)
+                let fresh = NTFSToolFSKit.DirectorySnapshot(entries: listed, verifier: gen)
+                items.lock()
+                dir.enumeration.install(snapshot: fresh)
+                items.unlock()
+                snap = fresh
+                startIndex = afterName.map { fresh.resumeIndex(after: $0) } ?? 0
             }
-            guard let s = snap else { replyHandler(verifier, nil); return }
-            var next = cookie.rawValue
+
             if attributes == nil {
+                var next = cookie.rawValue
                 if next == 0 {
                     guard packer.packEntry(name: FSFileName(string: "."), itemType: .directory,
                                            itemID: FSItem.Identifier(rawValue: NTFSToolFSKit.itemID(forIno: dir.ino)) ?? .invalid,
                                            nextCookie: FSDirectoryCookie(rawValue: 1), attributes: nil) else {
-                        replyHandler(FSDirectoryVerifier(rawValue: s.verifier), nil); return
+                        replyHandler(FSDirectoryVerifier(rawValue: snap.verifier), nil); return
                     }
                     next = 1
                 }
@@ -616,25 +633,30 @@ final class NTFSToolVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseOpe
                     guard packer.packEntry(name: FSFileName(string: ".."), itemType: .directory,
                                            itemID: FSItem.Identifier(rawValue: NTFSToolFSKit.itemID(forIno: dir.parent)) ?? .invalid,
                                            nextCookie: FSDirectoryCookie(rawValue: 2), attributes: nil) else {
-                        replyHandler(FSDirectoryVerifier(rawValue: s.verifier), nil); return
+                        replyHandler(FSDirectoryVerifier(rawValue: snap.verifier), nil); return
                     }
-                    next = 2
                 }
             }
-            let base: UInt64 = attributes == nil ? 2 : 0
-            let start = next >= base ? next - base : 0
-            for (k, e) in s.page(from: start).enumerated() {
-                let index = Int(start) + k
+            var lastPacked: (cookie: UInt64, name: String)?
+            for (k, e) in snap.page(from: UInt64(startIndex)).enumerated() {
+                let index = startIndex + k
+                let nextCookie = snap.cookie(after: index) + base
                 var attrs: FSItem.Attributes?
                 if attributes != nil { attrs = try? self.attributes(of: item(e.ino, parent: dir.ino)) }
                 // packEntry returns false when the kernel's buffer is full; the next call resumes at that cookie.
                 let ok = packer.packEntry(name: FSFileName(string: e.name),
                                           itemType: e.type == .directory ? .directory : e.type == .symlink ? .symlink : .file,
                                           itemID: FSItem.Identifier(rawValue: NTFSToolFSKit.itemID(forIno: e.ino)) ?? .invalid,
-                                          nextCookie: FSDirectoryCookie(rawValue: s.cookie(after: index) + base), attributes: attrs)
+                                          nextCookie: FSDirectoryCookie(rawValue: nextCookie), attributes: attrs)
                 if !ok { break }
+                lastPacked = (nextCookie, e.name)
             }
-            replyHandler(FSDirectoryVerifier(rawValue: s.verifier), nil)
+            if let (lastCookie, lastName) = lastPacked {
+                items.lock()
+                dir.enumeration.recordAnchor(verifier: snap.verifier, cookie: lastCookie, lastEmittedName: lastName)
+                items.unlock()
+            }
+            replyHandler(FSDirectoryVerifier(rawValue: snap.verifier), nil)
         } catch { replyHandler(verifier, posixError(error)) }
     }
 

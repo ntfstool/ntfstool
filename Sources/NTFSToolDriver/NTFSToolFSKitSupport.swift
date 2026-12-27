@@ -132,18 +132,16 @@ public enum NTFSToolFSKit {
         }
     }
 
-    /// A directory listing captured when enumeration starts (cookie 0).
+    /// A directory listing captured when enumeration starts or refreshes.
     ///
-    /// FSKit enumerates directories in several calls, resuming from a cookie.
-    /// NTFS index positions are not stable across modifications, so the module
-    /// takes a snapshot and uses the entry index as the cookie. The verifier
-    /// changes whenever the volume modifies a directory; FSKit then sees a
-    /// verifier mismatch and restarts enumeration instead of reading stale data.
+    /// Entries are stored in canonical UTF-8 byte order so resumption by the
+    /// last emitted entry name is deterministic even after concurrent additions
+    /// or removals shift array indices.
     public final class DirectorySnapshot {
         public let entries: [NTFSDirEntry]
         public let verifier: UInt64
         public init(entries: [NTFSDirEntry], verifier: UInt64) {
-            self.entries = entries
+            self.entries = entries.sorted { $0.name.utf8.lexicographicallyPrecedes($1.name.utf8) }
             self.verifier = verifier
         }
 
@@ -155,6 +153,108 @@ public enum NTFSToolFSKit {
 
         /// Cookie that resumes after entry `index`.
         public func cookie(after index: Int) -> UInt64 { UInt64(index + 1) }
+
+        /// Smallest index whose entry name sorts strictly after `name` in UTF-8 byte order.
+        ///
+        /// Returns `entries.count` when every entry is less than or equal to `name`.
+        public func resumeIndex(after name: String) -> Int {
+            var low = 0
+            var high = entries.count
+            while low < high {
+                let mid = low + (high - low) / 2
+                if name.utf8.lexicographicallyPrecedes(entries[mid].name.utf8) {
+                    high = mid
+                } else {
+                    low = mid + 1
+                }
+            }
+            return low
+        }
+    }
+
+    /// Per-directory enumeration cursor state that survives mutations.
+    ///
+    /// FSKit callers such as Finder delete entries page-by-page while enumerating.
+    /// Dropping the snapshot and slicing a refreshed listing with the old array-index
+    /// cookie skips entries that shifted forward, leaving the directory non-empty
+    /// (`ENOTEMPTY`, reported by Finder as `-47` busy). Instead, mutations bump the
+    /// verifier while keeping the snapshot and a bounded ring of resume anchors so
+    /// in-flight cookies can be resolved by the last emitted entry name.
+    public struct DirectoryEnumerationState {
+        public struct ResumeAnchor: Equatable {
+            public let verifier: UInt64
+            public let cookie: UInt64
+            public let lastEmittedName: String
+            public init(verifier: UInt64, cookie: UInt64, lastEmittedName: String) {
+                self.verifier = verifier
+                self.cookie = cookie
+                self.lastEmittedName = lastEmittedName
+            }
+        }
+
+        public enum Resolution {
+            case reuse(snapshot: DirectorySnapshot, startIndex: Int)
+            case refresh(afterName: String?)
+            case invalidCookie
+        }
+
+        public private(set) var snapshot: DirectorySnapshot?
+        /// Monotonic per-directory verifier (never 0, since 0 is `FSDirectoryVerifierInitial`).
+        public private(set) var generation: UInt64 = 1
+        private var anchors: [ResumeAnchor] = []
+        private let maxAnchors: Int
+
+        public init(maxAnchors: Int = 16) {
+            self.maxAnchors = max(0, maxAnchors)
+        }
+
+        /// Record a directory mutation without discarding the snapshot or anchors
+        /// needed to translate in-flight cookies from active enumerators.
+        public mutating func markChanged() {
+            generation &+= 1
+            if generation == 0 { generation = 1 }
+        }
+
+        /// Resolve an incoming `(rawCookie, verifier)` pair for an enumeration pass.
+        ///
+        /// `base` is `2` when `.` and `..` occupy cookies `0` and `1` (plain `readdir`)
+        /// and `0` when synthetic dot entries are omitted (`getattrlistbulk`).
+        public func resolve(rawCookie: UInt64, verifier: UInt64, base: UInt64) -> Resolution {
+            if rawCookie == 0 { return .refresh(afterName: nil) }
+            let start = rawCookie >= base ? rawCookie - base : 0
+            if start == 0 {
+                if let snap = snapshot, snap.verifier == verifier, snap.verifier == generation {
+                    return .reuse(snapshot: snap, startIndex: 0)
+                }
+                return .refresh(afterName: nil)
+            }
+            if let snap = snapshot, snap.verifier == verifier, snap.verifier == generation {
+                if start <= UInt64(snap.entries.count) {
+                    return .reuse(snapshot: snap, startIndex: Int(start))
+                }
+                return .invalidCookie
+            }
+            if let anchor = anchors.last(where: { $0.verifier == verifier && $0.cookie == rawCookie }) {
+                return .refresh(afterName: anchor.lastEmittedName)
+            }
+            if let snap = snapshot, snap.verifier == verifier, start >= 1, start <= UInt64(snap.entries.count) {
+                return .refresh(afterName: snap.entries[Int(start) - 1].name)
+            }
+            return .invalidCookie
+        }
+
+        public mutating func install(snapshot newSnapshot: DirectorySnapshot) {
+            self.snapshot = newSnapshot
+        }
+
+        public mutating func recordAnchor(verifier: UInt64, cookie: UInt64, lastEmittedName: String) {
+            guard maxAnchors > 0 else { return }
+            anchors.removeAll { $0.verifier == verifier && $0.cookie == cookie }
+            anchors.append(ResumeAnchor(verifier: verifier, cookie: cookie, lastEmittedName: lastEmittedName))
+            if anchors.count > maxAnchors {
+                anchors.removeFirst(anchors.count - maxAnchors)
+            }
+        }
     }
 
     /// Short machine-readable reason for an errno (used in diagnostic logs).
