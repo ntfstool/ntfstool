@@ -50,6 +50,29 @@ final class FSKitSupportTests: XCTestCase {
         XCTAssertEqual(s.cookie(after: 3), 4)
     }
 
+    /// Finder deletes each page before requesting the next one: every entry must still be visited once (issue #121).
+    func testDeleteWhileEnumeratingVisitsEveryEntry() {
+        var disk = (0..<400).map { NTFSDirEntry(name: "f\($0)", ino: UInt64(1000 + $0), type: .file) }
+        var snap: NTFSToolFSKit.DirectorySnapshot?
+        var cookie: UInt64 = 0
+        var seen = 0
+        while true {
+            if !NTFSToolFSKit.continuesSnapshot(cookie: cookie, hasSnapshot: snap != nil) {
+                snap = NTFSToolFSKit.DirectorySnapshot(entries: disk, verifier: 1)
+            }
+            let page = Array(snap!.page(from: cookie).prefix(40))
+            if page.isEmpty { break }
+            seen += page.count
+            let removed = Set(page.map(\.ino))
+            disk.removeAll { removed.contains($0.ino) }
+            cookie += UInt64(page.count)
+        }
+        XCTAssertEqual(seen, 400)
+        XCTAssertTrue(disk.isEmpty, "rmdir would fail with ENOTEMPTY")
+        XCTAssertFalse(NTFSToolFSKit.continuesSnapshot(cookie: 0, hasSnapshot: true), "a new pass takes a fresh listing")
+        XCTAssertFalse(NTFSToolFSKit.continuesSnapshot(cookie: 5, hasSnapshot: false))
+    }
+
     func testErrorDescriptions() {
         XCTAssertEqual(NTFSToolFSKit.describe(EPERM), "hibernated_or_fast_startup")
         XCTAssertEqual(NTFSToolFSKit.describe(EINVAL), "not_ntfs")

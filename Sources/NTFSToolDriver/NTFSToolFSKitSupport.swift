@@ -136,9 +136,9 @@ public enum NTFSToolFSKit {
     ///
     /// FSKit enumerates directories in several calls, resuming from a cookie.
     /// NTFS index positions are not stable across modifications, so the module
-    /// takes a snapshot and uses the entry index as the cookie. The verifier
-    /// changes whenever the volume modifies a directory; FSKit then sees a
-    /// verifier mismatch and restarts enumeration instead of reading stale data.
+    /// takes a snapshot and uses the entry index as the cookie. A pass that has
+    /// started keeps using its snapshot even if the directory changes meanwhile
+    /// (see `continuesSnapshot`); the next pass takes a fresh one.
     public final class DirectorySnapshot {
         public let entries: [NTFSDirEntry]
         public let verifier: UInt64
@@ -156,6 +156,16 @@ public enum NTFSToolFSKit {
         /// Cookie that resumes after entry `index`.
         public func cookie(after index: Int) -> UInt64 { UInt64(index + 1) }
     }
+
+    /// Whether an enumeration call continues the directory's current snapshot
+    /// (true) or needs a fresh listing (false: new pass, or no snapshot yet).
+    ///
+    /// Finder deletes the entries of one page before asking for the next. FSKit
+    /// passes the old cookie back and does not restart the pass by itself, so
+    /// re-listing the now shorter directory and resuming at the old index would
+    /// skip as many entries as were deleted, and the final rmdir would fail
+    /// with ENOTEMPTY (Finder error -47).
+    public static func continuesSnapshot(cookie: UInt64, hasSnapshot: Bool) -> Bool { cookie != 0 && hasSnapshot }
 
     /// Short machine-readable reason for an errno (used in diagnostic logs).
     public static func describe(_ code: Int32) -> String {

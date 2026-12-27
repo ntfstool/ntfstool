@@ -325,11 +325,11 @@ final class NTFSToolVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseOpe
         return i
     }
 
-    /// A directory's contents changed: invalidate its snapshot and change the verifier.
+    /// A directory's contents changed: change the verifier used by the next pass.
+    /// The snapshot stays, because a pass already in progress must finish on it.
     func changed(_ dir: FSItem) {
         items.lock()
         generation += 1
-        (dir as? NItem)?.snapshot = nil
         items.unlock()
     }
 
@@ -584,7 +584,7 @@ final class NTFSToolVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseOpe
     /// Directory enumeration with cookies.
     ///
     /// Cookie 0 starts a new pass and takes a fresh `DirectorySnapshot`; later
-    /// calls continue from the cookie as long as the verifier still matches.
+    /// calls continue on that snapshot, even if entries were deleted between pages.
     /// For plain readdir (no attributes requested) "." and ".." are emitted
     /// first with cookies 0 and 1, so real entries are numbered from 2.
     /// For getattrlistbulk-style calls (attributes requested) they are omitted.
@@ -597,7 +597,7 @@ final class NTFSToolVolume: FSVolume, FSVolume.Operations, FSVolume.OpenCloseOpe
             var snap = dir.snapshot
             let gen = generation
             items.unlock()
-            if cookie.rawValue == 0 || snap == nil || snap!.verifier != verifier.rawValue {
+            if !NTFSToolFSKit.continuesSnapshot(cookie: cookie.rawValue, hasSnapshot: snap != nil) {
                 snap = NTFSToolFSKit.DirectorySnapshot(entries: try ntfs.list(dir.ino), verifier: gen)
                 items.lock(); dir.snapshot = snap; items.unlock()
             }
